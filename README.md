@@ -36,7 +36,7 @@ Everything runs on Supabase's **free plan**. There is no server code to deploy: 
    npx supabase link --project-ref <your-project-ref>
    npx supabase db push
    ```
-   or by pasting each file in `supabase/migrations/` into the SQL editor, in filename order.
+   or by pasting **`supabase/setup.sql`** (all migrations in one file) into the dashboard: SQL Editor → New query → Run. It's safe to run again. After changing a migration, regenerate it with `npm run db:bundle`.
 3. **Add the frontend keys** to `.env.local` (Project Settings → API) and restart `npm run dev`.
 
 The migrations also:
