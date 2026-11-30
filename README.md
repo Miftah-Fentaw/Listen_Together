@@ -188,4 +188,3 @@ These checks need a configured Supabase project and **separate browser sessions*
 - A removed listener stops receiving events when their client honours the removal, or at their next channel re-authorisation. A modified client could keep listening to broadcasts until then.
 - Anonymous users can create new identities by clearing storage. Rate limits apply per IP as well as per identity. Enable CAPTCHA for anonymous sign-ins in production.
 - Old anonymous auth users are not purged automatically. Schedule a periodic cleanup of `auth.users where is_anonymous` once you decide on a retention window.
-# Listen_Together
