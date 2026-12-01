@@ -176,6 +176,13 @@ export function RoomPage() {
     })
   }, [exitReason, resolve])
 
+  // Safety net: if the session ended underneath us without an exit reason,
+  // look the room up again instead of showing a skeleton forever.
+  const hasSession = useRoomStore((s) => s.active != null)
+  useEffect(() => {
+    if (phase.kind === 'room' && !hasSession && !exitReason) void resolve()
+  }, [phase.kind, hasSession, exitReason, resolve])
+
   // Leaving the page after the room closed / we were removed: drop the session.
   useEffect(
     () => () => {

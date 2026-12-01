@@ -7,7 +7,7 @@
 // policies the video stays visible while it plays, at 200 px or taller.
 
 import { useEffect, useLayoutEffect, useRef } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { TrackArt } from '@/components/common/Art'
@@ -53,7 +53,12 @@ function ActiveSession({ roomId, userId }: { roomId: string; userId: string }) {
   useRoomConnection(roomId, userId)
 
   // Leaving, or losing the room while browsing elsewhere, ends the session.
-  // On the room page itself the page shows the exit screen instead.
+  // On the room page itself the page shows the exit screen instead. (Check the
+  // URL, not the player slot: the exit screen has already removed the slot by
+  // the time this runs.)
+  const { pathname } = useLocation()
+  const slug = useRoomStore((s) => s.active?.slug)
+  const onRoomPage = slug != null && pathname === `/r/${slug}`
   useEffect(() => {
     if (!exitReason) return
     const store = useRoomStore.getState()
@@ -61,14 +66,17 @@ function ActiveSession({ roomId, userId }: { roomId: string; userId: string }) {
       store.endSession()
       return
     }
-    if (usePlayerSlot.getState().slot) return
+    if (onRoomPage) return
     const name = roomName ?? 'the room'
     if (exitReason === 'closed') toast(`${name} has closed`, { description: 'The host ended the room, or it timed out.' })
     else if (exitReason === 'kicked') toast.error(`You were removed from ${name}`)
     else toast(`You left ${name}`, { description: 'You were away for a while. Rejoin from Explore.' })
     store.endSession()
-  }, [exitReason, roomName])
+  }, [exitReason, roomName, onRoomPage])
 
+  // Once the room is gone (closed, removed), stop the player right away; the
+  // room page shows the exit screen and no mini-player should linger.
+  if (exitReason) return null
   return <FloatingPlayer />
 }
 
