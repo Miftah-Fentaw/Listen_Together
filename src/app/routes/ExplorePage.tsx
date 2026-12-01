@@ -5,7 +5,10 @@ import { ChoiceChip } from '@/components/common/Controls'
 import { EmptyState, ErrorState } from '@/components/common/StateViews'
 import { InviteCodeCard } from '@/components/join/InviteCodeCard'
 import { JoinRoomDialog, type JoinTarget } from '@/components/join/JoinRoomDialog'
-import { RoomCard, RoomCardSkeleton, RoomRow, toCardData } from '@/components/rooms/RoomCard'
+import { PAGE } from '@/components/layout/page'
+import { PageHeader } from '@/components/layout/PageHeader'
+import { joinTarget } from '@/components/rooms/join-target'
+import { PrivateHint, RoomList, RoomListSkeleton } from '@/components/rooms/RoomList'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -20,7 +23,6 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue'
 import { GENRES } from '@/lib/constants'
 import { isSupabaseConfigured } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
-import type { PublicRoomSummary } from '@/types/domain'
 
 const SORTS: { value: RoomSort; label: string; short: string; icon: typeof Users }[] = [
   { value: 'popular', label: 'Most popular', short: 'Popular', icon: Users },
@@ -39,6 +41,14 @@ export function ExplorePage() {
   const debounced = useDebouncedValue(search, 300)
   const searchRef = useRef<HTMLInputElement>(null)
   const [target, setTarget] = useState<JoinTarget | null>(null)
+
+  // The sidebar search navigates here with ?q=…; follow it.
+  const urlQuery = params.get('q') ?? ''
+  const [syncedQuery, setSyncedQuery] = useState(urlQuery)
+  if (urlQuery !== syncedQuery) {
+    setSyncedQuery(urlQuery)
+    setSearch(urlQuery)
+  }
 
   const { rooms, loading, error, reload } = usePublicRooms({ search: debounced, sort, activeOnly, genre, limit: 48 })
 
@@ -61,14 +71,6 @@ export function ExplorePage() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const join = (room: PublicRoomSummary) =>
-    setTarget({
-      name: room.name,
-      slug: room.slug,
-      listenerCount: room.listenerCount,
-      maxParticipants: room.maxParticipants,
-      hostNickname: room.hostNickname,
-    })
 
   const people = rooms?.reduce((sum, r) => sum + r.listenerCount, 0) ?? 0
   const currentSort = SORTS.find((s) => s.value === sort)!
@@ -80,32 +82,20 @@ export function ExplorePage() {
         icon={Compass}
         title="Backend not connected"
         description="Public rooms load from Supabase. Add your project credentials to start exploring."
-        className="rounded-3xl border border-dashed border-white/10"
+        className="rounded-3xl border border-dashed border-white/12"
       />
     )
   } else if (loading && !rooms) {
-    content = (
-      <>
-        <p className="mb-6 flex items-center gap-2 text-sm text-muted-foreground">
-          <span className="size-3.5 animate-spin rounded-full border-2 border-white/20 border-t-brand" aria-hidden />
-          Finding live rooms…
-        </p>
-        <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }, (_, i) => (
-            <RoomCardSkeleton key={i} />
-          ))}
-        </div>
-      </>
-    )
+    content = <RoomListSkeleton rows={6} />
   } else if (error) {
-    content = <ErrorState description={error} onRetry={reload} className="rounded-3xl border border-white/[0.07]" />
+    content = <ErrorState description={error} onRetry={reload} className="rounded-3xl bg-white/[0.04]" />
   } else if (!rooms?.length) {
     content = debounced || genre ? (
       <EmptyState
         icon={SearchX}
         title="No rooms match"
         description="Try a different name or genre, or start that room yourself."
-        className="rounded-3xl border border-dashed border-white/10"
+        className="rounded-3xl border border-dashed border-white/12"
         action={
           <Button
             variant="dark"
@@ -124,9 +114,9 @@ export function ExplorePage() {
         icon={Compass}
         title={activeOnly ? 'No public rooms are live right now' : 'No public rooms yet'}
         description="Rooms appear here while people are listening. Start one and invite your friends."
-        className="rounded-3xl border border-dashed border-white/10"
+        className="rounded-3xl border border-dashed border-white/12"
         action={
-          <Button asChild size="xl">
+          <Button asChild variant="brand" size="xl">
             <Link to="/create">
               <Plus data-icon="inline-start" />
               Create a Room
@@ -138,36 +128,25 @@ export function ExplorePage() {
   } else {
     content = (
       <>
-        <p className="mb-6 text-sm text-muted-foreground" aria-live="polite">
+        <p className="mb-3 px-1 text-sm text-muted-foreground" aria-live="polite">
           {rooms.length} room{rooms.length === 1 ? '' : 's'} {activeOnly ? 'live' : 'listed'} · {people} people listening
         </p>
-        <div className="hidden gap-6 md:grid md:grid-cols-2 lg:grid-cols-3">
-          {rooms.map((room) => (
-            <RoomCard key={room.id} room={toCardData(room)} onJoin={() => join(room)} />
-          ))}
-        </div>
-        <ul className="md:hidden">
-          {rooms.map((room) => (
-            <RoomRow key={room.id} room={room} onJoin={() => join(room)} />
-          ))}
-        </ul>
+        <RoomList rooms={rooms} onJoin={(room) => setTarget(joinTarget(room))} />
       </>
     )
   }
 
   return (
-    <div className="mx-auto w-full max-w-[75rem] px-4 pt-8 pb-16 sm:px-6 sm:pt-14">
-      <div className="flex items-start justify-between gap-4">
+    <div className={`${PAGE} pt-2 lg:pt-4`}>
+      <PageHeader crumbs={[{ label: 'Home', to: '/' }, { label: 'Live rooms' }]} className="max-lg:hidden" />
+      <div className="mt-4 flex items-start justify-between gap-4 lg:mt-3">
         <div>
-          <h1 className="text-4xl font-bold tracking-tight sm:text-6xl">
-            <span className="sm:hidden">Explore</span>
-            <span className="hidden sm:inline">Explore rooms</span>
-          </h1>
-          <p className="mt-3 hidden text-lg text-muted-foreground sm:block">
-            Public rooms that are live right now. Join any of them with just a nickname.
+          <h1 className="text-3xl font-bold tracking-tight sm:text-[2.5rem]">Live rooms</h1>
+          <p className="mt-2 hidden text-muted-foreground sm:block">
+            Public rooms that are playing right now. Join any of them with just a nickname.
           </p>
         </div>
-        <Button asChild variant="dark" size="xl" className="hidden sm:inline-flex">
+        <Button asChild variant="glass" size="xl" className="hidden h-11 sm:inline-flex">
           <Link to="/join">
             <Ticket data-icon="inline-start" />
             Join private room
@@ -180,8 +159,8 @@ export function ExplorePage() {
         </Button>
       </div>
 
-      <div className="mt-6 flex flex-col gap-3 sm:mt-12 lg:flex-row lg:items-center">
-        <div className="flex h-13 items-center gap-3 rounded-full border border-white/10 bg-card px-5 focus-within:border-brand focus-within:ring-3 focus-within:ring-brand/25 lg:w-[27rem]">
+      <div className="mt-6 flex flex-col gap-3 sm:mt-8 xl:flex-row xl:items-center">
+        <div className="flex h-11 items-center gap-3 rounded-full bg-white/[0.08] px-4 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] focus-within:ring-3 focus-within:ring-brand/30 xl:w-[22rem]">
           <Search className="size-5 shrink-0 text-muted-foreground" aria-hidden />
           <input
             ref={searchRef}
@@ -195,17 +174,17 @@ export function ExplorePage() {
             aria-label="Search rooms by name"
             className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-subtle"
           />
-          <kbd className="hidden rounded-md border border-white/10 bg-white/5 px-1.5 py-0.5 text-xs text-muted-foreground sm:block">⌘K</kbd>
+          <kbd className="hidden rounded-md bg-white/10 px-1.5 py-0.5 text-xs text-muted-foreground sm:block">⌘K</kbd>
         </div>
 
-        <div className="no-scrollbar -mx-4 flex flex-1 items-center gap-2.5 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+        <div className="no-scrollbar -mx-4 flex min-w-0 flex-1 items-center gap-2 overflow-x-auto px-4 sm:-mx-6 sm:px-6 xl:mx-0 xl:px-0">
           <button
             type="button"
             aria-pressed={activeOnly}
             onClick={() => update('all', activeOnly ? '1' : null)}
             className={cn(
               'inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors',
-              activeOnly ? 'border-live/40 bg-live/10 text-green-400' : 'border-white/10 text-muted-foreground',
+              activeOnly ? 'border-live/40 bg-live/12 text-live' : 'border-border bg-surface text-muted-foreground',
             )}
           >
             <span className={cn('size-2 rounded-full', activeOnly ? 'bg-live' : 'bg-subtle')} aria-hidden />
@@ -217,7 +196,7 @@ export function ExplorePage() {
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-white/10 px-4 text-sm font-semibold lg:hidden"
+                className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-semibold xl:hidden"
               >
                 <ArrowUpDown className="size-4" aria-hidden />
                 {currentSort.short}
@@ -241,20 +220,25 @@ export function ExplorePage() {
           <DropdownMenuTrigger asChild>
             <button
               type="button"
-              className="hidden h-13 shrink-0 items-center gap-3 rounded-full border border-white/10 bg-card px-5 text-sm font-semibold lg:inline-flex"
+              className="hidden h-11 shrink-0 items-center gap-3 rounded-full bg-white/[0.08] px-4 text-sm font-semibold xl:inline-flex"
             >
               <ArrowUpDown className="size-4.5" aria-hidden />
               {currentSort.label}
-              <ChevronDown className="ml-6 size-4 text-muted-foreground" aria-hidden />
+              <ChevronDown className="ml-2 size-4 text-muted-foreground" aria-hidden />
             </button>
           </DropdownMenuTrigger>
           <SortMenu sort={sort} onSort={(v) => update('sort', v === 'popular' ? null : v)} />
         </DropdownMenu>
       </div>
 
-      <div className="mt-8">{content}</div>
+      <div className="mt-6">{content}</div>
+      {rooms && rooms.length > 0 && (
+        <p className="mt-4 px-1">
+          <PrivateHint />
+        </p>
+      )}
 
-      <div className="mt-12">
+      <div className="mt-10">
         <InviteCodeCard onValid={setTarget} />
       </div>
 
@@ -265,13 +249,13 @@ export function ExplorePage() {
 
 function SortMenu({ sort, onSort }: { sort: RoomSort; onSort: (sort: RoomSort) => void }) {
   return (
-    <DropdownMenuContent align="end" className="w-60 rounded-2xl border border-white/[0.08] bg-card p-1.5">
+    <DropdownMenuContent align="end" className="w-60 rounded-2xl border border-border bg-popover p-1.5">
       <DropdownMenuLabel className="text-[0.7rem] font-semibold tracking-wider text-muted-foreground uppercase">Sort by</DropdownMenuLabel>
       {SORTS.map(({ value, label, icon: Icon }) => (
-        <DropdownMenuItem key={value} onSelect={() => onSort(value)} className={cn('h-10 rounded-xl', sort === value && 'bg-white/[0.06] font-semibold')}>
+        <DropdownMenuItem key={value} onSelect={() => onSort(value)} className={cn('h-10 rounded-xl', sort === value && 'bg-surface font-semibold')}>
           <Icon />
           {label}
-          {sort === value && <Check className="ml-auto text-violet-400" />}
+          {sort === value && <Check className="ml-auto text-brand" />}
         </DropdownMenuItem>
       ))}
     </DropdownMenuContent>
