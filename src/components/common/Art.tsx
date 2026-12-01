@@ -10,13 +10,14 @@ export function artVariant(seed: string): ArtVariant {
   return VARIANTS[Math.abs(hash) % VARIANTS.length]
 }
 
+// Muted covers that sit well on warm grey glass.
 const BG: Record<ArtVariant, string> = {
-  wave: '#1b1a3d',
-  mountain: '#0d3b33',
-  vinyl: '#4a0f2b',
-  rings: '#0b1d3c',
-  stripes: '#3a1d0f',
-  blobs: '#4a1d8f',
+  wave: '#1c1c19',
+  mountain: '#7d8f69',
+  vinyl: '#9a4a2b',
+  rings: '#3a3f4a',
+  stripes: '#4a3a2e',
+  blobs: '#b5677d',
 }
 
 /** Abstract cover art used when a track has no thumbnail (and for empty rooms). */
@@ -28,8 +29,8 @@ export function Art({ variant, className }: { variant: ArtVariant; className?: s
           <>
             <defs>
               <linearGradient id="art-wave" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stopColor="#a78bfa" />
-                <stop offset="1" stopColor="#60a5fa" />
+                <stop offset="0" stopColor="#5bd48a" />
+                <stop offset="1" stopColor="#f2c063" />
               </linearGradient>
             </defs>
             {[
@@ -45,36 +46,36 @@ export function Art({ variant, className }: { variant: ArtVariant; className?: s
         )}
         {variant === 'mountain' && (
           <>
-            <path d="M14 48 L32 18 L50 48 Z" fill="#14b8a6" />
-            <circle cx="45" cy="20" r="5" fill="#fde68a" />
+            <path d="M14 48 L32 18 L50 48 Z" fill="#f1ece7" />
+            <circle cx="45" cy="20" r="5" fill="#e9a173" />
           </>
         )}
         {variant === 'vinyl' && (
           <>
-            <circle cx="32" cy="32" r="18" fill="#be185d" />
-            <circle cx="32" cy="32" r="7" fill="#fbcfe8" />
-            <circle cx="32" cy="32" r="2" fill="#831843" />
+            <circle cx="32" cy="32" r="18" fill="#2a2421" />
+            <circle cx="32" cy="32" r="7" fill="#e9a173" />
+            <circle cx="32" cy="32" r="2" fill="#2a2421" />
           </>
         )}
         {variant === 'rings' && (
           <>
             {[19, 14, 9].map((r) => (
-              <circle key={r} cx="32" cy="32" r={r} fill="none" stroke="#60a5fa" strokeWidth="1.6" strokeOpacity={0.5 + (19 - r) / 30} />
+              <circle key={r} cx="32" cy="32" r={r} fill="none" stroke="#9fb4d6" strokeWidth="1.6" strokeOpacity={0.45 + (19 - r) / 30} />
             ))}
-            <circle cx="32" cy="32" r="3.5" fill="#93c5fd" />
+            <circle cx="32" cy="32" r="3.5" fill="#dfe8f7" />
           </>
         )}
         {variant === 'stripes' && (
           <>
-            <rect x="14" y="19" width="36" height="6" rx="3" fill="#f97316" />
-            <rect x="14" y="29" width="28" height="6" rx="3" fill="#fb923c" />
-            <rect x="14" y="39" width="22" height="6" rx="3" fill="#fde68a" />
+            <rect x="14" y="19" width="36" height="6" rx="3" fill="#b9603a" />
+            <rect x="14" y="29" width="28" height="6" rx="3" fill="#c9973f" />
+            <rect x="14" y="39" width="22" height="6" rx="3" fill="#7d8f69" />
           </>
         )}
         {variant === 'blobs' && (
           <>
-            <circle cx="38" cy="25" r="14" fill="#f472b6" />
-            <circle cx="24" cy="41" r="10" fill="#f97316" />
+            <circle cx="38" cy="25" r="14" fill="#f0c9b0" />
+            <circle cx="24" cy="41" r="10" fill="#2a2421" />
           </>
         )}
       </svg>
