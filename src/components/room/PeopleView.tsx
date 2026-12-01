@@ -47,7 +47,7 @@ export function PeopleView() {
                     {isMe && ' (you)'}
                   </span>
                   {p.role === 'host' && (
-                    <span className="inline-flex h-5 items-center gap-1 rounded-md bg-amber-400/15 px-1.5 text-[0.7rem] font-semibold text-amber-300">
+                    <span className="inline-flex h-5 items-center gap-1 rounded-md bg-warn/10 px-1.5 text-[0.7rem] font-semibold text-warn">
                       <Crown className="size-3" aria-hidden />
                       Host
                     </span>
@@ -62,9 +62,9 @@ export function PeopleView() {
               <Icon
                 className={cn(
                   'size-5 shrink-0',
-                  state.kind === 'buffering' && 'animate-spin text-amber-400',
-                  state.kind === 'listening' && 'text-green-400',
-                  state.kind === 'joined' && 'text-violet-400',
+                  state.kind === 'buffering' && 'animate-spin text-warn',
+                  state.kind === 'listening' && 'text-live',
+                  state.kind === 'joined' && 'text-brand',
                   (state.kind === 'away' || state.kind === 'paused' || state.kind === 'blocked') && 'text-subtle',
                 )}
                 aria-hidden
@@ -84,13 +84,13 @@ export function PeopleView() {
       </ul>
 
       {activity.length > 0 && (
-        <div className="mt-4 mb-2 rounded-2xl border border-white/[0.07] bg-card p-4">
+        <div className="mt-4 mb-2 rounded-2xl bg-white/[0.05] p-4">
           <FieldLabel>Recent activity</FieldLabel>
           <ul className="mt-3 flex flex-col gap-2 text-xs text-muted-foreground">
             {activity.map((m) => (
               <li key={m.id} className="flex items-center gap-2">
                 <span
-                  className={cn('size-1.5 shrink-0 rounded-full', m.meta.type === 'joined' ? 'bg-live' : m.meta.type === 'left' ? 'bg-zinc-500' : 'bg-violet-400')}
+                  className={cn('size-1.5 shrink-0 rounded-full', m.meta.type === 'joined' ? 'bg-live' : m.meta.type === 'left' ? 'bg-subtle' : 'bg-brand')}
                   aria-hidden
                 />
                 <span className="truncate">
