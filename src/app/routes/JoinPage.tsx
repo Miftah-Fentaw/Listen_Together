@@ -4,6 +4,8 @@ import { AlertCircle, ArrowRight, CircleCheck, Link2, Loader2, RefreshCw, Ticket
 import { CodeInput } from '@/components/common/CodeInput'
 import { NicknameInput } from '@/components/common/NicknameInput'
 import { nicknameSuggestions } from '@/components/join/nickname-suggestions'
+import { PAGE, PANEL } from '@/components/layout/page'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
 import { normalizeNickname, validateNickname } from '@/features/authentication/nickname'
 import { joinRoom, validateInvitation } from '@/features/rooms/api'
@@ -92,16 +94,18 @@ export function JoinPage() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-[75rem] flex-col items-center px-4 pt-12 pb-20 sm:pt-16">
-      <h1 className="text-center text-4xl font-bold tracking-tight sm:text-6xl">Join a room</h1>
-      <p className="mt-4 max-w-3xl text-center text-lg text-muted-foreground">
+    <div className={`${PAGE} pt-2 lg:pt-4`}>
+      <PageHeader crumbs={[{ label: 'Home', to: '/' }, { label: 'Join with code' }]} className="max-lg:hidden" />
+      <div className="flex flex-col items-center">
+      <h1 className="mt-6 text-center text-3xl font-bold tracking-tight sm:text-[2.5rem]">Join a room</h1>
+      <p className="mt-3 max-w-xl text-center text-muted-foreground">
         All you ever need is a nickname. Private rooms also need their invite code or link.
       </p>
 
       {full && preview ? (
-        <div className="mt-12 flex w-full max-w-[24rem] flex-col gap-5 rounded-[1.75rem] border border-white/[0.07] bg-card p-7">
+        <div className={`${PANEL} mt-9 flex w-full max-w-[24rem] flex-col gap-5 p-7`}>
           <div className="flex items-center gap-4">
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-amber-400/12 text-amber-300">
+            <span className="flex size-12 items-center justify-center rounded-2xl bg-warn/10 text-warn">
               <Users className="size-5" aria-hidden />
             </span>
             <div>
@@ -111,7 +115,7 @@ export function JoinPage() {
               </p>
             </div>
           </div>
-          <div className="h-1.5 rounded-full bg-amber-400" aria-hidden />
+          <div className="h-1.5 rounded-full bg-warn" aria-hidden />
           <p className="text-sm text-muted-foreground">
             The host set a limit of {preview.maxParticipants} listeners. Try again in a bit or find another room.
           </p>
@@ -129,9 +133,9 @@ export function JoinPage() {
         <form
           onSubmit={onJoin}
           noValidate
-          className="mt-12 flex w-full max-w-[24rem] flex-col gap-6 rounded-[1.75rem] border border-white/[0.07] bg-card p-7"
+          className={`${PANEL} mt-9 flex w-full max-w-[25rem] flex-col gap-6 p-6 sm:p-7`}
         >
-          <span className="flex size-12 items-center justify-center rounded-2xl border border-brand/25 bg-brand/10 text-violet-400">
+          <span className="flex size-12 items-center justify-center rounded-full bg-white/10">
             <Ticket className="size-5" aria-hidden />
           </span>
           <div className="-mt-1">
@@ -154,12 +158,12 @@ export function JoinPage() {
             />
             {codeError && (
               <div className="flex flex-col gap-3">
-                <p className="flex items-start gap-2 text-sm text-red-300" role="alert">
+                <p className="flex items-start gap-2 text-sm text-error" role="alert">
                   <AlertCircle className="mt-0.5 size-4 shrink-0" aria-hidden />
                   {codeError}
                 </p>
                 {attemptsLeft !== null && attemptsLeft <= 3 && (
-                  <p className="rounded-xl bg-error/10 px-3 py-2 text-center text-xs text-red-300">
+                  <p className="rounded-xl bg-error/10 px-3 py-2 text-center text-xs text-error">
                     {attemptsLeft === 0
                       ? 'Too many attempts. Wait a few minutes.'
                       : `${attemptsLeft} attempt${attemptsLeft === 1 ? '' : 's'} left before a short cooldown`}
@@ -179,7 +183,7 @@ export function JoinPage() {
             <label htmlFor="invite-link" className="text-sm font-semibold">
               Invite link
             </label>
-            <div className="flex h-13 items-center gap-3 rounded-2xl border border-white/10 bg-black/30 px-4 focus-within:border-brand focus-within:ring-3 focus-within:ring-brand/25">
+            <div className="flex h-13 items-center gap-3 rounded-2xl border border-border bg-surface px-4 focus-within:border-brand focus-within:ring-3 focus-within:ring-brand/25">
               <Link2 className="size-4.5 shrink-0 text-muted-foreground" aria-hidden />
               <input
                 id="invite-link"
@@ -223,30 +227,31 @@ export function JoinPage() {
             )}
           </div>
 
-          <Button type="submit" size="2xl" disabled={joining || !isSupabaseConfigured}>
+          <Button type="submit" variant="brand" size="2xl" disabled={joining || !isSupabaseConfigured}>
             {joining || verifying ? <Loader2 className="animate-spin" data-icon="inline-start" /> : <ArrowRight data-icon="inline-start" />}
             {joining ? 'Joining…' : 'Join room'}
           </Button>
 
           {preview && !codeError && (
-            <p className="-mt-2 flex items-center gap-2 text-sm text-green-400" role="status">
+            <p className="-mt-2 flex items-center gap-2 text-sm text-live" role="status">
               <CircleCheck className="size-4 shrink-0" aria-hidden />
               Code verified · {preview.name} · {preview.listenerCount} of {preview.maxParticipants} joined
             </p>
           )}
 
-          <p className="border-t border-white/[0.07] pt-5 text-sm text-subtle">
+          <p className="border-t border-border pt-5 text-sm text-subtle">
             No email, password, phone number or social account. Ever.
           </p>
         </form>
       )}
 
-      <p className="mt-8 text-sm text-muted-foreground">
+      <p className="mt-6 text-sm text-muted-foreground">
         Looking for something public?{' '}
-        <Link to="/explore" className="font-semibold text-violet-400 hover:text-violet-300">
-          Explore rooms
+        <Link to="/explore" className="font-semibold text-brand hover:text-brand/80">
+          Browse live rooms
         </Link>
       </p>
+      </div>
     </div>
   )
 }
