@@ -18,7 +18,7 @@ export function EmptyState({
 }) {
   return (
     <div className={cn('flex flex-col items-center justify-center gap-3 px-6 py-10 text-center', className)}>
-      <span className="flex size-12 items-center justify-center rounded-2xl bg-surface-3 text-muted-foreground">
+      <span className="flex size-12 items-center justify-center rounded-2xl bg-surface text-brand">
         <Icon className="size-5" aria-hidden />
       </span>
       <div className="flex max-w-sm flex-col gap-1">
@@ -49,7 +49,7 @@ export function ErrorState({
       className={className}
       action={
         onRetry && (
-          <Button variant="outline" onClick={onRetry}>
+          <Button variant="dark" className="rounded-full px-5" onClick={onRetry}>
             Try again
           </Button>
         )
