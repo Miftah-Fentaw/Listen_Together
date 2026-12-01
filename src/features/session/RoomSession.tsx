@@ -2,23 +2,21 @@
 // realtime subscription, snapshot, heartbeat and the single YouTube player.
 //
 // The player is one DOM node for the whole session (moving an iframe in the
-// DOM reloads it). On the room page it is positioned exactly over the page's
-// <PlayerSlot>; anywhere else it docks as the mini-player. Per YouTube's
-// policies the video stays visible while it plays, at 200 px or taller.
+// DOM reloads it). It is positioned exactly over whichever <PlayerSlot> is on
+// screen (the room page, or the "Now playing" panel); without one it floats
+// above the player bar. Per YouTube's policies the video stays visible while
+// it plays, at 200 px or taller, with nothing drawn over it.
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router'
-import { Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
+import { useLocation } from 'react-router'
 import { toast } from 'sonner'
-import { TrackArt } from '@/components/common/Art'
-import { leaveRoom } from '@/features/participants/api'
 import { loadRoomSnapshot } from '@/features/rooms/api'
 import { useRoomConnection } from '@/features/rooms/useRoomConnection'
 import { APP_NAME } from '@/lib/constants'
 import { cn } from '@/lib/utils'
-import { usePlayerPrefs } from '@/stores/player-store'
 import { usePlayerRuntime, usePlayerSlot } from '@/stores/player-runtime'
-import { selectCanControl, useRoomStore } from '@/stores/room-store'
+import { useRecentRooms } from '@/stores/recent-rooms'
+import { useRoomStore } from '@/stores/room-store'
 import { usePlayerEngine } from './usePlayerEngine'
 
 export function RoomSessionHost() {
@@ -52,6 +50,13 @@ function ActiveSession({ roomId, userId }: { roomId: string; userId: string }) {
 
   useRoomConnection(roomId, userId)
 
+  // Sidebar "Your rooms": remember this one; forget it once it's gone.
+  const recentSlug = useRoomStore((s) => s.room?.slug)
+  const recentVisibility = useRoomStore((s) => s.room?.visibility)
+  useEffect(() => {
+    if (recentSlug && roomName && recentVisibility) useRecentRooms.getState().remember({ slug: recentSlug, name: roomName, visibility: recentVisibility })
+  }, [recentSlug, roomName, recentVisibility])
+
   // Leaving, or losing the room while browsing elsewhere, ends the session.
   // On the room page itself the page shows the exit screen instead. (Check the
   // URL, not the player slot: the exit screen has already removed the slot by
@@ -62,6 +67,9 @@ function ActiveSession({ roomId, userId }: { roomId: string; userId: string }) {
   useEffect(() => {
     if (!exitReason) return
     const store = useRoomStore.getState()
+    // Left, closed, removed: the sidebar link would lead nowhere useful.
+    const gone = store.room?.slug ?? store.active?.slug
+    if (gone) useRecentRooms.getState().forget(gone)
     if (exitReason === 'left') {
       store.endSession()
       return
@@ -81,7 +89,6 @@ function ActiveSession({ roomId, userId }: { roomId: string; userId: string }) {
 }
 
 function FloatingPlayer() {
-  const navigate = useNavigate()
   const containerRef = useRef<HTMLDivElement>(null)
   // State, not a ref: the container only exists once the room has loaded, and
   // the player must be created at that moment.
@@ -91,11 +98,8 @@ function FloatingPlayer() {
 
   const room = useRoomStore((s) => s.room)
   const current = useRoomStore((s) => s.queue.find((q) => q.id === s.room?.currentItemId) ?? null)
-  const canControl = useRoomStore(selectCanControl)
-  const muted = usePlayerPrefs((s) => s.muted)
-  const actions = usePlayerRuntime((s) => s.actions)
 
-  // Track the room page's slot every frame (layout changes, panels opening…).
+  // Track the slot every frame (layout changes, panels opening…).
   useLayoutEffect(() => {
     const el = containerRef.current
     if (!el || !slot) return
@@ -140,97 +144,25 @@ function FloatingPlayer() {
 
   if (!room) return null
 
+  // No slot on screen (narrow windows, phones): the video floats just above
+  // the player bar, which carries the controls. Never covered, ≥ 200 px tall.
   return (
     <div
       ref={containerRef}
       className={cn(
-        'fixed overflow-hidden',
+        'fixed overflow-hidden bg-black',
         inSlot
-          ? cn('z-20 bg-black', hideVideo && 'invisible')
-          : 'inset-x-2 bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-40 mx-auto max-w-[24rem] rounded-2xl border border-white/10 bg-card shadow-[0_20px_60px_-15px_rgb(0_0_0/0.9)] sm:right-4 sm:bottom-4 sm:left-auto sm:mx-0 sm:w-[22.5rem]',
+          ? 'z-20'
+          : 'inset-x-2 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 mx-auto aspect-video min-h-[200px] max-w-[24rem] rounded-2xl border border-white/15 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.8)] lg:right-8 lg:bottom-[6.75rem] lg:left-auto lg:mx-0 lg:w-[22rem]',
+        hideVideo && 'invisible',
       )}
-      aria-label={inSlot ? undefined : 'Mini player'}
+      aria-label={inSlot ? undefined : 'Video player'}
     >
       {/* Stable wrapper: the YouTube iframe must never be re-parented. */}
-      <div className={cn(inSlot ? 'absolute inset-0' : 'relative aspect-video min-h-[200px] w-full bg-black', !inSlot && hideVideo && 'hidden')}>
+      <div className="absolute inset-0">
         <div ref={setHostEl} className="absolute inset-0 [&>iframe]:size-full" />
       </div>
-
-      {!inSlot && (
-        <div className="relative">
-          <button
-            type="button"
-            onClick={() => navigate(`/r/${room.slug}`)}
-            className="flex w-full items-center gap-3 p-2.5 pr-24 text-left outline-none focus-visible:bg-white/5"
-            aria-label={`Open ${room.name}`}
-          >
-            <TrackArt seed={current?.id ?? room.id} thumbnailUrl={current?.thumbnailUrl} className="size-11 rounded-lg" />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-semibold">{current && !isIdle ? current.title : room.name}</span>
-              <span className="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
-                <span
-                  className={cn('size-1.5 shrink-0 rounded-full', status === 'playing' ? 'bg-live' : 'bg-amber-400')}
-                  aria-hidden
-                />
-                <span className="truncate">
-                  {room.name} · {status === 'playing' ? 'in sync' : status === 'blocked' ? 'tap to listen' : status}
-                </span>
-              </span>
-            </span>
-          </button>
-          <div className="absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-1">
-            {status === 'blocked' ? (
-              <MiniButton label="Listen in sync" onClick={() => actions?.resume()}>
-                <Play className="size-5 fill-current" />
-              </MiniButton>
-            ) : canControl ? (
-              <MiniButton label={room.playbackStatus === 'playing' ? 'Pause' : 'Play'} onClick={() => actions?.togglePlay()}>
-                {room.playbackStatus === 'playing' ? <Pause className="size-5 fill-current" /> : <Play className="size-5 fill-current" />}
-              </MiniButton>
-            ) : (
-              <MiniButton label={muted ? 'Unmute' : 'Mute'} onClick={() => actions?.toggleMute()}>
-                {muted ? <VolumeX className="size-5" /> : <Volume2 className="size-5" />}
-              </MiniButton>
-            )}
-            <MiniButton
-              label="Leave room"
-              onClick={() => {
-                useRoomStore.getState().setExitReason('left')
-                leaveRoom(room.id).catch(() => undefined)
-                toast(`You left ${room.name}`)
-              }}
-            >
-              <X className="size-5" />
-            </MiniButton>
-          </div>
-          <MiniProgress />
-        </div>
-      )}
     </div>
-  )
-}
-
-function MiniProgress() {
-  const position = usePlayerRuntime((s) => s.position)
-  const duration = usePlayerRuntime((s) => s.duration)
-  const pct = duration > 0 ? Math.min(100, (position / duration) * 100) : 0
-  return (
-    <div className="mx-3 mb-2 h-0.5 overflow-hidden rounded-full bg-white/10">
-      <div className="h-full rounded-full bg-brand transition-[width] duration-300" style={{ width: `${pct}%` }} />
-    </div>
-  )
-}
-
-function MiniButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      className="flex size-10 items-center justify-center rounded-full text-foreground transition-colors hover:bg-white/10"
-    >
-      {children}
-    </button>
   )
 }
 
@@ -239,8 +171,12 @@ export function PlayerSlot({ className, children }: { className?: string; childr
   const ref = useRef<HTMLDivElement>(null)
   const setSlot = usePlayerSlot((s) => s.setSlot)
   useLayoutEffect(() => {
-    setSlot(ref.current)
-    return () => setSlot(null)
+    const el = ref.current
+    setSlot(el)
+    return () => {
+      // Another slot may already have taken over during the same commit.
+      if (usePlayerSlot.getState().slot === el) setSlot(null)
+    }
   }, [setSlot])
   return (
     <div ref={ref} className={className}>
