@@ -2,7 +2,7 @@
 
 Real-time social music listening in the browser. Create a public or private room, share a link, and listen to YouTube tracks in sync with friends, with a shared queue, live chat and presence. **No accounts and no registration.** Visitors pick a nickname and get an anonymous Supabase session.
 
-The UI follows the mockups in [`public/Listen Together - Website Design/`](public/Listen%20Together%20-%20Website%20Design/): the palette (`#090909` / `#141414` / `#1C1C1E` / `#2C2C30`, purple `#8B5CF6`), Inter type, every page, the mobile layouts and the states & feedback sheet.
+The UI is a frosted-glass music app: one translucent warm-grey window over a soft blurred backdrop, with a sidebar (search, menu, your rooms), a main panel with a breadcrumb, a near-black hero card and numbered track-style lists, a right-hand column ("Now playing", "Live now", or the room's chat) and a floating player bar. White type, mint-green `#5BD48A` for play / join actions, Inter type. Theme tokens live in `src/styles/globals.css`.
 
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, shadcn/ui (Radix), Lucide, Zustand, React Router, dnd-kit
 - **Backend:** Supabase **free plan**, with no Edge Functions or other server code to deploy: Postgres (RLS + RPC functions), Realtime Broadcast/Presence with Realtime Authorization, Anonymous Auth, and the Vault, `http` and `pg_cron` extensions
@@ -111,14 +111,16 @@ Browser (anonymous session)                       Supabase
 
 Every room has a **room code** like `LOFI-7K2Q` (four letters from the name plus four random characters). It is the room’s URL (`/r/lofi-7k2q`), and for public rooms it also works as a join code. Private rooms additionally have a secret **invite code** like `K7Q4-ZP9M`, and only that code gets you in.
 
-### Mini-player
+### Player bar and video
 
-The session (realtime channel, heartbeat, YouTube player) lives at the app root, so music keeps playing when you leave the room page. The player is a single DOM node: on the room page it is positioned over the video area; anywhere else it docks as the mini-player (tap it to return, × to leave the room).
+The session (realtime channel, heartbeat, YouTube player) lives at the app root, so music keeps playing when you leave the room page. While you're in a room, a floating player bar at the bottom of the window shows the track, the transport controls (for the host, or anyone the host allows) and your own volume; tap it to return, × to leave.
 
-### YouTube policy choices that differ from the mockups
+The video is a single DOM node, positioned over whichever video area is on screen: the room's hero card, or the "Now playing" column on wide screens elsewhere in the app. Without one (narrower windows, phones) it floats just above the player bar.
 
-- The mockups put the LIVE / YouTube / “Host is playing” badges *on* the artwork. Here the artwork is the YouTube player itself, and YouTube’s policies forbid overlays on it, so those badges sit just above the video. The “Tap to listen” and “Video unavailable” messages appear below the video for the same reason.
-- The mockups show the mobile Chat/People tabs and the mini-player without video. Audio-only playback is not allowed, so the video stays visible at YouTube’s 200 px minimum height in both. In the Chat/People tabs only the controls collapse.
+### YouTube policy
+
+- Nothing is drawn over the video: badges, "Tap to listen" and "Video unavailable" messages sit beside or below it.
+- Audio-only playback isn't allowed, so the video stays visible while it plays, at least 200 px tall.
 
 ### Security model
 
@@ -154,7 +156,7 @@ src/
   components/     ui (shadcn), layout, common (avatar, art, code boxes…), room (listening room),
                   join, share, rooms
   features/       business logic: authentication, rooms, participants, playback, queue, chat,
-                  session (app-root room session, player engine, mini-player)
+                  session (app-root room session, player engine, player bar)
   hooks/ lib/     helpers, Supabase client and RPC wrapper, YouTube loader and parser
   stores/         Zustand stores (session, identity, room, player prefs)
   types/          domain and database row types
@@ -184,11 +186,10 @@ These checks need a configured Supabase project and **separate browser sessions*
 5. Close A's tab. Within about 90 s, B becomes host.
 6. Create a private room. Confirm it is not on Explore, that B can't open `/r/<slug>` without the code, and that the invitation link works.
 7. Switch B offline and back online (DevTools). B should show "Reconnecting…", then "Back in sync".
-8. In B, tap the chevron (mobile) or the logo (desktop). Music should keep playing in the mini-player, and tapping it should return to the room.
+8. In B, tap the chevron (mobile) or go to Home (desktop). Music should keep playing, with the player bar at the bottom, and tapping the bar should return to the room.
 
 ## Known limitations
 
 - Track search needs the YouTube Data API, so v1 accepts pasted links only. oEmbed provides the title, channel and thumbnail without a key. Durations need the optional `youtube_api_key` Vault secret.
-- The design’s FAQ, Status, Privacy and Terms footer links have no pages yet, so the footer links only to pages that exist (plus YouTube’s terms and Google’s privacy policy).
 - A removed listener stops receiving events when their client honours the removal, or at their next channel re-authorisation. A modified client could keep listening to broadcasts until then.
 - Anonymous users can create new identities by clearing storage. Rate limits apply per IP as well as per identity. Enable CAPTCHA for anonymous sign-ins in production.
