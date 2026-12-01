@@ -43,7 +43,7 @@ export function JoinRoomDialog({
   if (isDesktop) {
     return (
       <Dialog open={open} onOpenChange={onOpenChange}>
-        <DialogContent className="rounded-3xl border border-white/[0.08] bg-card p-7 sm:max-w-[23rem]">
+        <DialogContent className="rounded-3xl border border-border bg-card p-7 sm:max-w-[23rem]">
           <DialogTitle className="sr-only">Join {target.name}</DialogTitle>
           <DialogDescription className="sr-only">Choose a nickname to join.</DialogDescription>
           {body}
@@ -53,8 +53,8 @@ export function JoinRoomDialog({
   }
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="bottom" className="rounded-t-3xl border-white/[0.08] bg-card px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20" aria-hidden />
+      <SheetContent side="bottom" className="rounded-t-3xl border-border bg-card px-5 pt-3 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-raised" aria-hidden />
         <SheetTitle className="sr-only">Join {target.name}</SheetTitle>
         <SheetDescription className="sr-only">Choose a nickname to join.</SheetDescription>
         {body}
@@ -113,7 +113,7 @@ function JoinForm({
     return (
       <div className="flex flex-col gap-5">
         <div className="flex items-center gap-4">
-          <span className="flex size-12 items-center justify-center rounded-2xl bg-amber-400/12 text-amber-300">
+          <span className="flex size-12 items-center justify-center rounded-2xl bg-warn/10 text-warn">
             <Users className="size-5" aria-hidden />
           </span>
           <div>
@@ -123,7 +123,7 @@ function JoinForm({
             </p>
           </div>
         </div>
-        <div className="h-1.5 rounded-full bg-amber-400" aria-hidden />
+        <div className="h-1.5 rounded-full bg-warn" aria-hidden />
         <p className="text-sm text-muted-foreground">
           The host set a limit of {target.maxParticipants} listeners. Try again in a bit or find another room.
         </p>
@@ -166,7 +166,7 @@ function JoinForm({
                   setError(null)
                   setTaken(null)
                 }}
-                className="h-8 rounded-full bg-raised px-3.5 text-sm font-medium hover:bg-white/15"
+                className="h-8 rounded-full bg-raised px-3.5 text-sm font-medium hover:bg-raised"
               >
                 {s}
               </button>
