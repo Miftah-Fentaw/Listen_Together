@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Loader2, Ticket } from 'lucide-react'
 import { CodeInput } from '@/components/common/CodeInput'
+import { PANEL } from '@/components/layout/page'
 import { Button } from '@/components/ui/button'
 import { validateInvitation } from '@/features/rooms/api'
 import { ApiError, errorMessage } from '@/lib/supabase/rpc'
@@ -40,14 +41,14 @@ export function InviteCodeCard({ onValid }: { onValid: (target: JoinTarget) => v
   }
 
   return (
-    <div className="flex flex-col gap-6 rounded-3xl border border-white/[0.07] bg-card p-6 sm:p-8 lg:flex-row lg:items-center">
-      <div className="flex flex-1 items-center gap-5">
-        <span className="flex size-16 shrink-0 items-center justify-center rounded-2xl border border-brand/25 bg-brand/10 text-violet-400">
-          <Ticket className="size-6" aria-hidden />
+    <div className={`${PANEL} flex flex-col gap-5 p-5 sm:p-7 2xl:flex-row 2xl:items-center`}>
+      <div className="flex flex-1 items-center gap-4">
+        <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-white/10">
+          <Ticket className="size-5" aria-hidden />
         </span>
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Have an invite code?</h2>
-          <p className="mt-1 text-muted-foreground">Private rooms are only reachable with a code or invite link.</p>
+          <h2 className="text-xl font-bold tracking-tight">Have an invite code?</h2>
+          <p className="mt-0.5 text-sm text-muted-foreground">Private rooms are only reachable with a code or invite link.</p>
         </div>
       </div>
       <form
@@ -59,12 +60,12 @@ export function InviteCodeCard({ onValid }: { onValid: (target: JoinTarget) => v
       >
         <div className="flex flex-wrap items-center gap-4">
           <CodeInput value={code} onChange={(v) => { setCode(v); setError(null) }} size="lg" error={Boolean(error)} onComplete={(v) => void submit(v)} />
-          <Button type="submit" size="xl" className="h-14 rounded-2xl px-8" disabled={checking || !isSupabaseConfigured}>
+          <Button type="submit" variant="brand" size="xl" className="h-12 px-7" disabled={checking || !isSupabaseConfigured}>
             {checking ? <Loader2 className="animate-spin" /> : 'Join'}
           </Button>
         </div>
         {error && (
-          <p className="text-sm text-red-300" role="alert">
+          <p className="text-sm text-error" role="alert">
             {error}
             {attemptsLeft !== null && attemptsLeft <= 3 && ` ${attemptsLeft} attempt${attemptsLeft === 1 ? '' : 's'} left before a short cooldown.`}
           </p>
