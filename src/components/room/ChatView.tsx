@@ -44,13 +44,13 @@ function SystemPill({ message }: { message: ChatMessage }) {
   const type = message.meta.type
   return (
     <div className="flex justify-center py-1">
-      <p className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.06] bg-white/[0.03] px-3 py-1 text-xs text-muted-foreground">
+      <p className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs text-muted-foreground">
         {type === 'created' ? (
           <Radio className="size-3" aria-hidden />
         ) : type === 'host' ? (
-          <Crown className="size-3 text-amber-400" aria-hidden />
+          <Crown className="size-3 text-warn" aria-hidden />
         ) : (
-          <span className={cn('size-1.5 rounded-full', type === 'joined' ? 'bg-live' : 'bg-zinc-500')} aria-hidden />
+          <span className={cn('size-1.5 rounded-full', type === 'joined' ? 'bg-live' : 'bg-subtle')} aria-hidden />
         )}
         {message.content}
         {type === 'created' && <span className="text-subtle">· {formatTime(message.createdAt)}</span>}
@@ -62,7 +62,7 @@ function SystemPill({ message }: { message: ChatMessage }) {
 function Body({ m, mine, onRetry }: { m: ChatMessage; mine: boolean; onRetry: (m: ChatMessage) => void }) {
   if (m.kind === 'system' && m.meta.type === 'queue_add') {
     return (
-      <div className={cn('flex w-fit max-w-[85%] items-center gap-3 rounded-2xl p-2.5 pr-5', mine ? 'ml-auto bg-brand/25' : 'bg-raised/70')}>
+      <div className={cn('flex w-fit max-w-[85%] items-center gap-3 rounded-2xl p-2.5 pr-5', mine ? 'ml-auto bg-white/15' : 'bg-white/10')}>
         <TrackArt seed={m.meta.item_id ?? m.id} thumbnailUrl={m.meta.thumbnail_url} className="size-10 shrink-0 rounded-lg" />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{m.meta.title}</p>
@@ -76,15 +76,15 @@ function Body({ m, mine, onRetry }: { m: ChatMessage; mine: boolean; onRetry: (m
       <p
         className={cn(
           'w-fit max-w-[85%] rounded-2xl px-3.5 py-2 text-[0.95rem] leading-snug break-words whitespace-pre-wrap',
-          mine ? 'ml-auto bg-brand text-white' : 'bg-raised/70',
+          mine ? 'ml-auto bg-white/90 text-ink' : 'bg-white/10',
           m.pending && 'opacity-60',
-          m.failed && 'bg-error/20 text-red-200',
+          m.failed && 'bg-error/20 text-error',
         )}
       >
         {m.content}
       </p>
       {m.failed && (
-        <button type="button" onClick={() => onRetry(m)} className="mb-1 inline-flex shrink-0 items-center gap-1 text-xs text-red-300 hover:underline">
+        <button type="button" onClick={() => onRetry(m)} className="mb-1 inline-flex shrink-0 items-center gap-1 text-xs text-error hover:underline">
           <RotateCcw className="size-3" aria-hidden />
           Retry
         </button>
@@ -113,7 +113,7 @@ function Group({ item, hostUserId, onRetry }: { item: Extract<Item, { kind: 'gro
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="flex items-center gap-1.5 text-sm">
           <span className="truncate font-semibold">{item.nickname}</span>
-          {item.senderId === hostUserId && <Crown className="size-3.5 shrink-0 text-amber-400" aria-label="Host" />}
+          {item.senderId === hostUserId && <Crown className="size-3.5 shrink-0 text-warn" aria-label="Host" />}
           <time dateTime={first.createdAt} className="shrink-0 text-xs text-subtle">
             {formatTime(first.createdAt)}
           </time>
@@ -179,8 +179,8 @@ function Composer() {
     >
       <div
         className={cn(
-          'flex items-end gap-2 rounded-[1.6rem] border bg-black/30 p-1.5 pl-2 focus-within:ring-3',
-          over ? 'border-error/80 focus-within:ring-error/20' : 'border-white/10 focus-within:border-brand/60 focus-within:ring-brand/15',
+          'flex items-end gap-2 rounded-[1.6rem] border bg-white/[0.07] p-1.5 pl-2 focus-within:ring-3',
+          over ? 'border-error/80 focus-within:ring-error/20' : 'border-border focus-within:border-brand/60 focus-within:ring-brand/15',
         )}
       >
         <Popover>
@@ -189,7 +189,7 @@ function Composer() {
               <Smile className="size-5" />
             </button>
           </PopoverTrigger>
-          <PopoverContent side="top" align="start" className="w-64 rounded-2xl border border-white/[0.08] bg-card p-2">
+          <PopoverContent side="top" align="start" className="w-64 rounded-2xl border border-border bg-popover p-2">
             <div className="grid grid-cols-6 gap-1">
               {EMOJI.map((e) => (
                 <button
@@ -199,7 +199,7 @@ function Composer() {
                     setText((t) => t + e)
                     ref.current?.focus()
                   }}
-                  className="flex size-9 items-center justify-center rounded-lg text-xl hover:bg-white/10"
+                  className="flex size-9 items-center justify-center rounded-lg text-xl hover:bg-raised"
                 >
                   {e}
                 </button>
@@ -228,19 +228,19 @@ function Composer() {
           aria-label="Chat message"
           className="max-h-28 min-h-9 flex-1 resize-none bg-transparent py-2 text-[0.95rem] outline-none placeholder:text-subtle disabled:cursor-not-allowed"
         />
-        <span className={cn('shrink-0 pb-2.5 text-xs tabular-nums', over ? 'text-red-300' : 'text-subtle')}>
+        <span className={cn('shrink-0 pb-2.5 text-xs tabular-nums', over ? 'text-error' : 'text-subtle')}>
           {text.length}/{MESSAGE_MAX_LENGTH}
         </span>
         <button
           type="submit"
           disabled={!text.trim() || over || Boolean(blockedReason)}
-          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-white disabled:opacity-40"
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-brand-foreground disabled:opacity-40"
           aria-label="Send message"
         >
           <SendHorizontal className="size-4.5" />
         </button>
       </div>
-      {over && <p className="px-3 text-xs text-red-300">Messages can be up to {MESSAGE_MAX_LENGTH} characters.</p>}
+      {over && <p className="px-3 text-xs text-error">Messages can be up to {MESSAGE_MAX_LENGTH} characters.</p>}
       {room.slowModeSeconds > 0 && !isHost && !over && <p className="px-3 text-xs text-subtle">Slow mode: 1 message every {room.slowModeSeconds} seconds</p>}
     </form>
   )
@@ -315,7 +315,7 @@ export function ChatView({ active = true }: { active?: boolean }) {
         <button
           type="button"
           onClick={() => scrollRef.current?.scrollTo({ top: scrollRef.current.scrollHeight, behavior: 'smooth' })}
-          className="absolute bottom-24 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-brand px-3 py-1.5 text-xs font-semibold shadow-lg"
+          className="absolute bottom-24 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-ink shadow-lg"
         >
           <ArrowDown className="size-3.5" aria-hidden />
           {unseen} new
