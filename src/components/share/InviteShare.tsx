@@ -25,7 +25,7 @@ function QrDialog({ url, open, onOpenChange }: { url: string; open: boolean; onO
   }, [url, open])
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="rounded-3xl border border-white/[0.08] bg-card p-7 sm:max-w-sm">
+      <DialogContent className="rounded-3xl border border-border bg-card p-7 sm:max-w-sm">
         <DialogHeader>
           <DialogTitle>Scan to join</DialogTitle>
           <DialogDescription>Point a phone camera at the code to open the invite.</DialogDescription>
@@ -81,10 +81,10 @@ export function InviteShare({
                 void copy(code, 'code')
                 toast.success('Code copied')
               }}
-              className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-white/10 bg-raised transition-colors hover:bg-white/15 sm:size-[4.5rem]"
+              className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-border bg-raised transition-colors hover:bg-raised sm:size-[4.5rem]"
               aria-label="Copy invite code"
             >
-              {copied === 'code' ? <Check className="size-5 text-green-400" /> : <Copy className="size-5" />}
+              {copied === 'code' ? <Check className="size-5 text-live" /> : <Copy className="size-5" />}
             </button>
           </div>
         </div>
@@ -92,7 +92,7 @@ export function InviteShare({
 
       <div className="flex flex-col gap-3">
         <FieldLabel>{linkLabel}</FieldLabel>
-        <div className="flex h-14 items-center gap-3 rounded-2xl border border-white/10 bg-black/30 pr-1.5 pl-4">
+        <div className="flex h-14 items-center gap-3 rounded-2xl border border-border bg-surface pr-1.5 pl-4">
           <Link2 className="size-4.5 shrink-0 text-muted-foreground" aria-hidden />
           <span className="min-w-0 flex-1 truncate text-[0.95rem]">{displayLink(url)}</span>
           <button
@@ -100,7 +100,7 @@ export function InviteShare({
             onClick={copyLink}
             className={cn(
               'flex h-10 shrink-0 items-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors',
-              copied === 'link' ? 'border border-live/30 bg-live/10 text-green-400' : 'bg-raised hover:bg-white/15',
+              copied === 'link' ? 'border border-live/30 bg-live/10 text-live' : 'bg-raised hover:bg-raised',
             )}
           >
             {copied === 'link' ? <Check className="size-4" /> : <Copy className="size-4" />}
@@ -116,7 +116,7 @@ export function InviteShare({
             <a
               key={label}
               href={href}
-              className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-raised/60 text-sm font-semibold transition-colors hover:bg-raised"
+              className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-border bg-raised/60 text-sm font-semibold transition-colors hover:bg-raised"
             >
               <Icon className="size-4.5" aria-hidden />
               {label}
@@ -125,7 +125,7 @@ export function InviteShare({
           <button
             type="button"
             onClick={() => setQrOpen(true)}
-            className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-raised/60 text-sm font-semibold transition-colors hover:bg-raised"
+            className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-border bg-raised/60 text-sm font-semibold transition-colors hover:bg-raised"
           >
             <QrCode className="size-4.5" aria-hidden />
             QR code
@@ -137,7 +137,7 @@ export function InviteShare({
                 navigator.share({ title: roomName, text: `Listen with me in “${roomName}”`, url }).catch(() => undefined)
               } else void copyLink()
             }}
-            className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-white/10 bg-raised/60 text-sm font-semibold transition-colors hover:bg-raised"
+            className="flex h-12 items-center justify-center gap-2 rounded-2xl border border-border bg-raised/60 text-sm font-semibold transition-colors hover:bg-raised"
           >
             <Share2 className="size-4.5" aria-hidden />
             More
