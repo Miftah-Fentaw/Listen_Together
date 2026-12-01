@@ -1,7 +1,6 @@
 import { useEffect, type ReactNode } from 'react'
 import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
-import { useIsDesktop } from '@/hooks/useMediaQuery'
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase/client'
 import { useSessionStore } from '@/stores/session-store'
 
@@ -19,13 +18,12 @@ function SessionSync() {
 }
 
 export function AppProviders({ children }: { children: ReactNode }) {
-  // Toasts: bottom-right on desktop, top-centre on mobile; dismiss after 4 s.
-  const desktop = useIsDesktop()
+  // Toasts at the top: the bottom holds the player bar and the chat box.
   return (
     <TooltipProvider delayDuration={300}>
       <SessionSync />
       {children}
-      <Toaster position={desktop ? 'bottom-right' : 'top-center'} duration={4000} closeButton />
+      <Toaster position="top-center" duration={4000} closeButton />
     </TooltipProvider>
   )
 }
