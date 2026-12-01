@@ -151,7 +151,7 @@ function DriftPill() {
   const drift = usePlayerRuntime((s) => s.driftMs)
   if (status === 'playing')
     return (
-      <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-live/10 px-3 text-xs font-semibold text-green-400">
+      <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-live/10 px-3 text-xs font-semibold text-live">
         <span className="size-1.5 rounded-full bg-live" aria-hidden />
         Synced{drift != null ? ` · ${drift} ms drift` : ''}
       </span>
@@ -159,7 +159,7 @@ function DriftPill() {
   const label = { paused: 'Paused', idle: 'Nothing playing', buffering: 'Buffering…', loading: 'Loading…', blocked: 'Tap to listen', unavailable: 'Player unavailable', error: 'Skipping…' }[status]
   return (
     <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-white/[0.06] px-3 text-xs font-semibold text-muted-foreground">
-      <span className={cn('size-1.5 rounded-full', status === 'paused' || status === 'idle' ? 'bg-subtle' : 'bg-amber-400')} aria-hidden />
+      <span className={cn('size-1.5 rounded-full', status === 'paused' || status === 'idle' ? 'bg-subtle' : 'bg-warn')} aria-hidden />
       {label}
     </span>
   )
@@ -199,7 +199,7 @@ export function PlayerCard({
       disabled={status !== 'blocked' && !canControl}
       disabledReason={hostReason}
       onClick={() => (status === 'blocked' ? actions?.resume() : actions?.togglePlay())}
-      className={cn('bg-white text-black shadow-lg hover:bg-white/90', size === 'lg' ? 'size-16' : 'size-12')}
+      className={cn('bg-brand text-brand-foreground shadow-lg hover:bg-brand/90', size === 'lg' ? 'size-16' : 'size-12')}
     >
       {busy ? (
         <Loader2 className="size-6 animate-spin" />
@@ -223,16 +223,16 @@ export function PlayerCard({
           </span>
           {!idle && (
             <span className="ml-auto inline-flex h-6 items-center gap-1.5 rounded-full bg-white/[0.06] px-2.5 text-[0.7rem] font-semibold">
-              <Crown className="size-3 text-amber-400" aria-hidden />
+              <Crown className="size-3 text-warn" aria-hidden />
               {playing ? 'Host is playing' : 'Host paused'}
             </span>
           )}
         </div>
       )}
 
-      <PlayerSlot className="relative aspect-video w-full overflow-hidden rounded-2xl bg-[#0e0d16] ring-1 ring-white/[0.06]">
+      <PlayerSlot className="relative aspect-video min-h-[200px] w-full overflow-hidden rounded-2xl bg-black ring-1 ring-white/[0.08]">
         {idle && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[radial-gradient(60%_70%_at_50%_55%,#33266b,#16132e_60%,#0e0d16)] p-6 text-center">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-ink p-6 text-center">
             <Art variant="wave" className="size-20 rounded-2xl shadow-2xl sm:size-28" />
             <div>
               <p className="font-semibold">{queueLength ? 'The queue has finished' : 'The queue is empty'}</p>
@@ -241,7 +241,7 @@ export function PlayerCard({
               </p>
             </div>
             {canQueue && (
-              <button type="button" onClick={onAddTrack} className="inline-flex h-10 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold">
+              <button type="button" onClick={onAddTrack} className="inline-flex h-10 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-brand-foreground">
                 <ListPlus className="size-4" aria-hidden />
                 Add a track
               </button>
@@ -250,7 +250,7 @@ export function PlayerCard({
         )}
         {status === 'unavailable' && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black p-6 text-center">
-            <AlertTriangle className="size-7 text-amber-300" aria-hidden />
+            <AlertTriangle className="size-7 text-warn" aria-hidden />
             <p className="max-w-sm text-sm">{errorMessage}</p>
             <button type="button" onClick={() => actions?.retryPlayer()} className="inline-flex h-9 items-center gap-2 rounded-full bg-raised px-4 text-sm font-semibold">
               <RefreshCw className="size-4" aria-hidden />
@@ -264,15 +264,15 @@ export function PlayerCard({
         <button
           type="button"
           onClick={() => actions?.resume()}
-          className="mt-3 flex h-12 items-center justify-center gap-2 rounded-2xl bg-white font-semibold text-black"
+          className="mt-3 flex h-12 items-center justify-center gap-2 rounded-2xl bg-brand font-semibold text-brand-foreground"
         >
           <Headphones className="size-5" aria-hidden />
           Tap to listen in sync
         </button>
       )}
       {status === 'error' && (
-        <div className="mt-3 flex items-center gap-3 rounded-2xl border border-error/30 bg-error/[0.08] p-3 pl-4">
-          <AlertTriangle className="size-5 shrink-0 text-red-400" aria-hidden />
+        <div className="mt-3 flex items-center gap-3 rounded-2xl border border-error/30 bg-error/10 p-3 pl-4">
+          <AlertTriangle className="size-5 shrink-0 text-error" aria-hidden />
           <div className="min-w-0 flex-1">
             <p className="text-sm font-semibold">Video unavailable</p>
             <p className="truncate text-xs text-muted-foreground">
@@ -329,7 +329,7 @@ export function PlayerCard({
                       <MoreHorizontal className="size-4.5" />
                     </button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-52 rounded-2xl border border-white/[0.08] bg-card p-1.5">
+                  <DropdownMenuContent align="end" className="w-52 rounded-2xl border border-border bg-popover p-1.5">
                     <DropdownMenuItem className="h-10 rounded-xl" asChild>
                       <a href={watchUrl(current.videoId)} target="_blank" rel="noreferrer">
                         <ExternalLink />
@@ -379,7 +379,7 @@ export function PlayerCard({
             <div className="flex items-center gap-2">
               <DriftPill />
               <span className="hidden h-7 items-center gap-1.5 rounded-full bg-white/[0.06] px-3 text-xs font-semibold text-muted-foreground sm:inline-flex">
-                <Crown className="size-3.5 text-amber-400" aria-hidden />
+                <Crown className="size-3.5 text-warn" aria-hidden />
                 {canControl ? 'You control playback' : 'Host controls playback'}
               </span>
             </div>
