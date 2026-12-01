@@ -2,7 +2,8 @@ import { Crown } from 'lucide-react'
 import { initials } from '@/lib/format'
 import { cn } from '@/lib/utils'
 
-const COLORS = ['#8B5CF6', '#3B82F6', '#14B8A6', '#EC4899', '#F59E0B', '#22C55E', '#F97316', '#6366F1', '#06B6D4', '#E879F9']
+// Muted, dusty tones that sit well on warm grey glass.
+const COLORS = ['#C0714F', '#7E9A6E', '#C9A04A', '#7A6AA8', '#4F8A9A', '#B86F86', '#9A7C62', '#5E8C6A', '#B55D4C', '#4F78A8']
 
 export function avatarColor(seed: string): string {
   let hash = 0
@@ -35,7 +36,7 @@ export function Avatar({ name, seed, size = 'md', host, className, ring }: Props
         className={cn(
           'inline-flex items-center justify-center rounded-full font-semibold text-white select-none',
           SIZES[size],
-          ring && 'ring-2 ring-[var(--avatar-ring,#1c1c1e)]',
+          ring && 'ring-2 ring-[var(--avatar-ring,#2f2e28)]',
         )}
         style={{ backgroundColor: avatarColor(seed) }}
         aria-hidden
@@ -43,7 +44,7 @@ export function Avatar({ name, seed, size = 'md', host, className, ring }: Props
         {(initials(name)[0] ?? '?').toUpperCase()}
       </span>
       {host && (
-        <span className="absolute -top-1.5 -right-1.5 flex size-[1.15rem] items-center justify-center rounded-full bg-amber-400 text-black ring-2 ring-[var(--avatar-ring,#1c1c1e)]">
+        <span className="absolute -top-1.5 -right-1.5 flex size-[1.15rem] items-center justify-center rounded-full bg-warn text-ink ring-2 ring-[var(--avatar-ring,#2f2e28)]">
           <Crown className="size-2.5" strokeWidth={2.5} aria-label="Host" />
         </span>
       )}
