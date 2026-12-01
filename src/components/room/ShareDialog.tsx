@@ -32,7 +32,7 @@ export function ShareDialog({ open, onOpenChange, welcome }: { open: boolean; on
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92dvh] overflow-y-auto rounded-3xl border border-white/[0.08] bg-card p-6 sm:max-w-xl sm:p-8">
+      <DialogContent className="max-h-[92dvh] overflow-y-auto rounded-3xl border border-border bg-card p-6 sm:max-w-xl sm:p-8">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold">{welcome ? 'Your room is ready' : 'Invite friends'}</DialogTitle>
           <DialogDescription>
