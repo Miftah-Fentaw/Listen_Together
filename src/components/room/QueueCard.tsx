@@ -11,9 +11,10 @@ import {
 } from '@dnd-kit/core'
 import { arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { BarChart3, ChevronDown, GripVertical, History, Link2, ListMusic, Loader2, Play, Plus, ShieldCheck, Shuffle, X } from 'lucide-react'
+import { ChevronDown, GripVertical, History, Link2, ListMusic, Loader2, Play, Plus, ShieldCheck, Shuffle, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { TrackArt } from '@/components/common/Art'
+import { Equalizer } from '@/components/common/Equalizer'
 import { FieldLabel } from '@/components/common/Pills'
 import { updatePlayback } from '@/features/playback/api'
 import { addTrack, removeTrack, reorderQueue, splitQueue } from '@/features/queue/api'
@@ -58,9 +59,9 @@ const AddTrack = forwardRef<HTMLInputElement, { roomId: string; large?: boolean 
     <form onSubmit={submit} className="flex flex-col gap-2">
       <div
         className={cn(
-          'flex items-center gap-2 rounded-2xl border bg-black/30 pr-1.5 pl-3.5 focus-within:ring-3',
-          large ? 'h-13' : 'h-12',
-          error ? 'border-error/70 focus-within:ring-error/20' : 'border-white/10 focus-within:border-brand focus-within:ring-brand/25',
+          'flex items-center gap-2 rounded-full border bg-white/[0.07] pr-1.5 pl-4 focus-within:ring-3',
+          large ? 'h-12' : 'h-11',
+          error ? 'border-error/70 focus-within:ring-error/20' : 'border-white/[0.08] focus-within:border-brand/60 focus-within:ring-brand/20',
         )}
       >
         <Link2 className="size-4.5 shrink-0 text-muted-foreground" aria-hidden />
@@ -81,21 +82,24 @@ const AddTrack = forwardRef<HTMLInputElement, { roomId: string; large?: boolean 
         <button
           type="submit"
           disabled={pending || !url.trim()}
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-xl bg-brand px-3.5 text-sm font-semibold text-white disabled:opacity-50"
+          className="flex h-8 shrink-0 items-center gap-1.5 rounded-full bg-brand px-3.5 text-sm font-semibold text-brand-foreground disabled:opacity-50"
         >
           {pending ? <Loader2 className="size-4 animate-spin" /> : <Plus className="size-4" />}
           Add
         </button>
       </div>
-      <p className={cn('px-1 text-xs', error ? 'text-red-300' : 'text-subtle')} role={error ? 'alert' : undefined}>
+      <p className={cn('px-4 text-xs', error ? 'text-error' : 'text-subtle')} role={error ? 'alert' : undefined}>
         {error ?? 'youtube.com/watch, youtu.be, Shorts or a video ID'}
       </p>
     </form>
   )
 })
 
+const ROW = 'grid grid-cols-[1.5rem_2.75rem_minmax(0,1fr)_auto] items-center gap-3 rounded-2xl px-2.5 py-2 transition-colors'
+
 function Row({
   item,
+  index,
   draggable,
   canPlay,
   canRemove,
@@ -103,6 +107,7 @@ function Row({
   roomId,
 }: {
   item: QueueItem
+  index: number
   draggable: boolean
   canPlay: boolean
   canRemove: boolean
@@ -114,49 +119,50 @@ function Row({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className={cn(
-        'group flex items-center gap-3 rounded-2xl border px-2 py-2 transition-colors',
-        mine ? 'border-brand/50 bg-white/[0.03]' : 'border-transparent hover:bg-white/[0.03]',
-        isDragging && 'relative z-10 border-brand bg-raised shadow-2xl',
-      )}
+      className={cn(ROW, 'group hover:bg-white/[0.06]', isDragging && 'relative z-10 bg-raised shadow-2xl')}
     >
       {draggable ? (
         <button
           type="button"
-          className="flex h-9 w-4 shrink-0 cursor-grab touch-none items-center justify-center text-subtle hover:text-foreground focus-visible:outline-none active:cursor-grabbing"
+          className="flex h-9 cursor-grab touch-none items-center justify-center text-sm text-muted-foreground tabular-nums hover:text-foreground focus-visible:outline-none active:cursor-grabbing"
           aria-label={`Reorder ${item.title}`}
           {...attributes}
           {...listeners}
         >
-          <GripVertical className="size-4" />
+          <span className="group-hover:hidden">{index}</span>
+          <GripVertical className="hidden size-4 group-hover:block" />
         </button>
       ) : (
-        <span className="w-1" />
+        <span className="text-center text-sm text-muted-foreground tabular-nums">{index}</span>
       )}
-      <TrackArt seed={item.id} thumbnailUrl={item.thumbnailUrl} className="size-11 shrink-0 rounded-lg" />
+      <TrackArt seed={item.id} thumbnailUrl={item.thumbnailUrl} className="size-11 rounded-lg" />
       <button
         type="button"
         disabled={!canPlay}
         onClick={() => updatePlayback(roomId, 'play_item', { itemId: item.id }).catch((err) => toast.error(errorMessage(err)))}
-        className="min-w-0 flex-1 text-left disabled:cursor-default"
+        className="min-w-0 text-left disabled:cursor-default"
         title={canPlay ? 'Play now' : undefined}
       >
-        <span className="block truncate text-sm font-semibold">{item.title}</span>
+        <span className="block truncate text-[0.95rem] font-medium">{item.title}</span>
         <span className="block truncate text-xs text-muted-foreground">
-          {item.artist ?? 'YouTube'} · {mine ? 'you' : item.addedByNickname}
+          {item.artist ?? 'YouTube'} · added by {mine ? 'you' : item.addedByNickname}
         </span>
       </button>
-      {item.durationSeconds && <span className="text-xs text-subtle tabular-nums">{formatDuration(item.durationSeconds)}</span>}
-      {canRemove && (
-        <button
-          type="button"
-          onClick={() => removeTrack(roomId, item.id).catch((err) => toast.error(errorMessage(err)))}
-          className="flex size-7 shrink-0 items-center justify-center rounded-full text-subtle hover:bg-white/10 hover:text-foreground"
-          aria-label={`Remove ${item.title}`}
-        >
-          <X className="size-4" />
-        </button>
-      )}
+      <span className="flex items-center gap-2">
+        {item.durationSeconds ? <span className="text-sm text-muted-foreground tabular-nums">{formatDuration(item.durationSeconds)}</span> : null}
+        {canRemove ? (
+          <button
+            type="button"
+            onClick={() => removeTrack(roomId, item.id).catch((err) => toast.error(errorMessage(err)))}
+            className="flex size-8 items-center justify-center rounded-full text-subtle hover:bg-white/10 hover:text-foreground"
+            aria-label={`Remove ${item.title}`}
+          >
+            <X className="size-4" />
+          </button>
+        ) : (
+          <span className="w-8" />
+        )}
+      </span>
     </li>
   )
 }
@@ -228,7 +234,7 @@ export const QueueCard = forwardRef<QueueCardHandle, { className?: string }>(fun
     <section aria-label="Shared queue" className={cn('flex min-h-0 flex-col', className)}>
       <header className="flex items-start justify-between gap-3 pb-4">
         <div>
-          <h2 className="text-lg font-bold">Shared queue</h2>
+          <h2 className="text-xl font-bold tracking-tight">Queue</h2>
           <p className="text-sm text-muted-foreground">
             {total} track{total === 1 ? '' : 's'}
             {minutesLeft !== null && total > 0 ? ` · ${minutesLeft} min left` : ''}
@@ -239,7 +245,7 @@ export const QueueCard = forwardRef<QueueCardHandle, { className?: string }>(fun
             type="button"
             onClick={shuffle}
             disabled={upcoming.length < 2}
-            className="flex size-10 items-center justify-center rounded-full bg-white/[0.06] text-muted-foreground hover:text-foreground disabled:opacity-40"
+            className="flex size-10 items-center justify-center rounded-full bg-white/[0.08] text-muted-foreground hover:text-foreground disabled:opacity-40"
             aria-label="Shuffle up next"
           >
             <Shuffle className="size-4.5" />
@@ -249,7 +255,7 @@ export const QueueCard = forwardRef<QueueCardHandle, { className?: string }>(fun
 
       {empty ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-4 px-2 py-10 text-center">
-          <span className="flex size-20 items-center justify-center rounded-full border border-white/[0.07] bg-card text-violet-400">
+          <span className="flex size-20 items-center justify-center rounded-full bg-white/[0.08]">
             <ListMusic className="size-8" aria-hidden />
           </span>
           <div>
@@ -269,41 +275,44 @@ export const QueueCard = forwardRef<QueueCardHandle, { className?: string }>(fun
           {canQueue ? (
             <AddTrack ref={inputRef} roomId={room.id} />
           ) : (
-            <p className="rounded-xl bg-white/[0.04] px-3 py-2.5 text-xs text-muted-foreground">The host has turned off adding tracks.</p>
+            <p className="rounded-full bg-white/[0.06] px-4 py-2.5 text-xs text-muted-foreground">The host has turned off adding tracks.</p>
           )}
 
           <div className="scroll-thin -mx-2 mt-4 min-h-0 flex-1 overflow-y-auto px-2">
             {current && !idle && (
-              <>
-                <FieldLabel className="mb-2 text-violet-400">Now playing</FieldLabel>
-                <div className="flex items-center gap-3 rounded-2xl border border-brand/30 bg-brand/[0.08] p-2.5">
-                  <TrackArt seed={current.id} thumbnailUrl={current.thumbnailUrl} className="size-12 shrink-0 rounded-lg" />
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate font-semibold">{current.title}</p>
-                    <p className="truncate text-xs text-muted-foreground">
-                      {current.artist ?? 'YouTube'} · added by {current.addedBy === me?.id ? 'you' : current.addedByNickname}
-                    </p>
-                  </div>
-                  <BarChart3 className={cn('size-5 shrink-0 text-violet-400', room.playbackStatus === 'playing' && 'animate-pulse')} aria-hidden />
+              <div className={cn(ROW, 'bg-white/[0.1] shadow-[inset_0_1px_0_rgb(255_255_255/0.06)]')} aria-label="Now playing">
+                <span className="flex justify-center text-brand">
+                  <Equalizer playing={room.playbackStatus === 'playing'} className="h-3.5" />
+                </span>
+                <TrackArt seed={current.id} thumbnailUrl={current.thumbnailUrl} className="size-11 rounded-lg" />
+                <div className="min-w-0">
+                  <p className="truncate text-[0.95rem] font-semibold">{current.title}</p>
+                  <p className="truncate text-xs text-muted-foreground">
+                    Now playing · added by {current.addedBy === me?.id ? 'you' : current.addedByNickname}
+                  </p>
                 </div>
-              </>
+                <span className="pr-10 text-sm text-muted-foreground tabular-nums">
+                  {current.durationSeconds ? formatDuration(current.durationSeconds) : ''}
+                </span>
+              </div>
             )}
 
-            <div className="mt-5 mb-2 flex items-center justify-between">
+            <div className="mt-5 mb-1.5 flex items-center justify-between px-2.5">
               <FieldLabel>Up next</FieldLabel>
               {canReorder && upcoming.length > 1 && <span className="text-xs text-subtle">Drag to reorder</span>}
             </div>
             {upcoming.length === 0 ? (
-              <p className="rounded-2xl border border-dashed border-white/10 px-4 py-6 text-center text-sm text-muted-foreground">
+              <p className="rounded-2xl border border-dashed border-white/12 px-4 py-6 text-center text-sm text-muted-foreground">
                 Nothing up next. {canQueue ? 'Add a link above.' : ''}
               </p>
             ) : (
               <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
                 <SortableContext items={upcoming.map((q) => q.id)} strategy={verticalListSortingStrategy}>
-                  <ol className="flex flex-col gap-1">
-                    {upcoming.map((item) => (
+                  <ol className="flex flex-col gap-0.5">
+                    {upcoming.map((item, i) => (
                       <Row
                         key={item.id}
+                        index={i + 1}
                         item={item}
                         roomId={room.id}
                         draggable={canReorder && upcoming.length > 1}
@@ -322,7 +331,7 @@ export const QueueCard = forwardRef<QueueCardHandle, { className?: string }>(fun
                 <button
                   type="button"
                   onClick={() => setShowHistory((v) => !v)}
-                  className="flex w-full items-center gap-2 py-1.5 text-[0.7rem] font-semibold tracking-wider text-muted-foreground uppercase hover:text-foreground"
+                  className="flex w-full items-center gap-2 px-2.5 py-1.5 text-[0.7rem] font-semibold tracking-wider text-muted-foreground uppercase hover:text-foreground"
                   aria-expanded={showHistory}
                 >
                   <History className="size-3.5" aria-hidden />
@@ -355,7 +364,7 @@ export const QueueCard = forwardRef<QueueCardHandle, { className?: string }>(fun
         </>
       )}
 
-      <p className="mt-3 flex items-start gap-2.5 border-t border-white/[0.07] pt-4 text-xs text-muted-foreground max-lg:hidden">
+      <p className="mt-3 flex items-start gap-2.5 px-2.5 pt-3 text-xs text-subtle max-lg:hidden">
         <ShieldCheck className="mt-px size-4 shrink-0" aria-hidden />
         {permissionNote(room.allowGuestQueue, room.allowGuestReorder, room.allowGuestSkip)}
       </p>
