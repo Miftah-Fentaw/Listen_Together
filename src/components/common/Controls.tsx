@@ -23,7 +23,7 @@ export function Stepper({
   className?: string
 }) {
   return (
-    <div className={cn('inline-flex h-14 items-center rounded-2xl border border-white/10 bg-black/30', className)} role="group" aria-label={label}>
+    <div className={cn('inline-flex h-12 items-center rounded-2xl bg-surface', className)} role="group" aria-label={label}>
       <button
         type="button"
         className="flex h-full w-12 items-center justify-center text-muted-foreground hover:text-foreground disabled:opacity-30"
@@ -69,7 +69,7 @@ export function Segmented<T extends string>({
     <div
       role="tablist"
       aria-label={label}
-      className={cn('flex rounded-full border border-white/10 bg-black/30 p-1', className)}
+      className={cn('flex rounded-full bg-surface p-1', className)}
     >
       {options.map((o) => {
         const selected = o.value === value
@@ -83,7 +83,7 @@ export function Segmented<T extends string>({
             className={cn(
               'inline-flex flex-1 items-center justify-center gap-2 rounded-full font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
               size === 'sm' ? 'h-8 px-3 text-sm' : 'h-10 px-4 text-[0.95rem]',
-              selected ? 'bg-raised text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+              selected ? 'bg-white/15 text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
             )}
           >
             {o.label}
@@ -113,7 +113,7 @@ export function ChoiceChip({
       onClick={onClick}
       className={cn(
         'inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-        selected ? 'border-transparent bg-foreground text-background' : 'border-white/10 bg-black/20 text-foreground/90 hover:border-white/20',
+        selected ? 'border-transparent bg-white text-ink' : 'border-border bg-surface text-foreground/85 hover:border-input',
         className,
       )}
     >
