@@ -4,7 +4,7 @@ import { AlertTriangle, ArrowRight, Loader2, Lock } from 'lucide-react'
 import { CodeInput } from '@/components/common/CodeInput'
 import { NicknameInput } from '@/components/common/NicknameInput'
 import { JoinRoomDialog } from '@/components/join/JoinRoomDialog'
-import { LogoMark } from '@/components/layout/Logo'
+import { PANEL } from '@/components/layout/page'
 import { RoomScreen } from '@/components/room/RoomScreen'
 import { RoomExitScreen, RoomSkeleton } from '@/components/rooms/RoomExitScreen'
 import { Button } from '@/components/ui/button'
@@ -58,33 +58,29 @@ function PrivateGate({ notice, onJoined }: { notice?: string; onJoined: (roomId:
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center px-4 py-12">
-      <div className="glow-hero pointer-events-none fixed inset-0 -z-10" />
-      <Link to="/" className="mb-8" aria-label="Home">
-        <LogoMark className="size-11" />
-      </Link>
-      <form onSubmit={submit} noValidate className="flex w-full max-w-[24rem] flex-col gap-6 rounded-[1.75rem] border border-white/[0.07] bg-card p-7">
-        <span className="flex size-12 items-center justify-center rounded-2xl border border-brand/25 bg-brand/10 text-violet-400">
+    <div className="flex min-h-full flex-col items-center justify-center px-4 py-12">
+      <form onSubmit={submit} noValidate className={`${PANEL} flex w-full max-w-[24rem] flex-col gap-6 p-7`}>
+        <span className="flex size-12 items-center justify-center rounded-full bg-white/10">
           <Lock className="size-5" aria-hidden />
         </span>
         <div className="-mt-1">
           <h1 className="text-[1.35rem] font-bold tracking-tight">This room is invite-only</h1>
           <p className="mt-1 text-sm text-muted-foreground">Enter the invite code you received. Closed rooms don’t accept codes anymore.</p>
         </div>
-        {notice && <p className="rounded-xl bg-amber-400/10 px-3 py-2 text-sm text-amber-200">{notice}</p>}
+        {notice && <p className="rounded-xl bg-warn/10 px-3 py-2 text-sm text-warn">{notice}</p>}
         <div className="flex flex-col gap-2.5">
           <p className="text-sm font-semibold">Invite code</p>
           <CodeInput value={code} onChange={(v) => { setCode(v); setCodeError(null) }} error={Boolean(codeError)} autoFocus />
-          {codeError && <p className="text-sm text-red-300" role="alert">{codeError}</p>}
+          {codeError && <p className="text-sm text-error" role="alert">{codeError}</p>}
         </div>
         <NicknameInput value={nickname} onChange={setNickname} error={nickError} />
-        <Button type="submit" size="2xl" disabled={joining}>
+        <Button type="submit" variant="brand" size="2xl" disabled={joining}>
           {joining ? <Loader2 className="animate-spin" data-icon="inline-start" /> : <ArrowRight data-icon="inline-start" />}
           Join room
         </Button>
       </form>
       <Link to="/explore" className="mt-6 text-sm text-muted-foreground hover:text-foreground">
-        Browse public rooms instead
+        Browse live rooms instead
       </Link>
     </div>
   )
@@ -199,14 +195,16 @@ export function RoomPage() {
       return <RoomSkeleton />
     case 'error':
       return (
-        <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center">
-          <AlertTriangle className="size-8 text-amber-300" aria-hidden />
+        <div className="flex min-h-full flex-col items-center justify-center gap-4 px-4 py-16 text-center">
+          <span className="flex size-14 items-center justify-center rounded-full bg-warn/15">
+            <AlertTriangle className="size-6 text-warn" aria-hidden />
+          </span>
           <p className="max-w-sm text-muted-foreground">{phase.message}</p>
           <div className="flex gap-3">
-            <Button size="xl" onClick={() => void resolve()}>
+            <Button variant="brand" size="xl" onClick={() => void resolve()}>
               Try again
             </Button>
-            <Button size="xl" variant="dark" asChild>
+            <Button size="xl" variant="glass" asChild>
               <Link to="/">Home</Link>
             </Button>
           </div>
@@ -219,7 +217,7 @@ export function RoomPage() {
         <>
           <RoomSkeleton />
           {phase.notice && (
-            <p className="fixed inset-x-4 top-4 z-[60] mx-auto max-w-md rounded-2xl border border-amber-400/30 bg-[#1f1a0d] px-4 py-3 text-sm text-amber-200">
+            <p className="fixed inset-x-4 top-4 z-[60] mx-auto max-w-md rounded-2xl border border-warn/30 bg-popover px-4 py-3 text-sm text-warn">
               {phase.notice}
             </p>
           )}
