@@ -11,15 +11,21 @@ export function RouteError() {
   if (!isRouteErrorResponse(error)) console.error(error)
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4 text-center">
-      <AlertTriangle className="size-9 text-amber-300" aria-hidden />
-      <h1 className="text-2xl font-semibold tracking-tight">This screen hit a wrong note</h1>
-      <p className="max-w-sm text-muted-foreground">{message}</p>
-      <div className="flex gap-3">
-        <Button onClick={() => window.location.reload()}>Reload</Button>
-        <Button variant="outline" asChild>
-          <Link to="/">Home</Link>
-        </Button>
+    <div className="flex min-h-dvh items-center justify-center p-4">
+      <div className="glass flex w-full max-w-md flex-col items-center gap-4 rounded-[2rem] border border-white/10 px-6 py-12 text-center">
+        <span className="flex size-14 items-center justify-center rounded-full bg-warn/15">
+          <AlertTriangle className="size-6 text-warn" aria-hidden />
+        </span>
+        <h1 className="text-2xl font-bold tracking-tight">This screen hit a wrong note</h1>
+        <p className="max-w-sm text-muted-foreground">{message}</p>
+        <div className="mt-2 flex gap-3">
+          <Button variant="brand" size="xl" onClick={() => window.location.reload()}>
+            Reload
+          </Button>
+          <Button variant="glass" size="xl" asChild>
+            <Link to="/">Home</Link>
+          </Button>
+        </div>
       </div>
     </div>
   )
