@@ -1,4 +1,5 @@
 import { Avatar } from '@/components/common/Avatar'
+import { SectionHeader } from '@/components/common/Pills'
 import { useNow } from '@/hooks/useNow'
 import { cn } from '@/lib/utils'
 import { selectIsHost, selectOnlineCount, useRoomStore } from '@/stores/room-store'
@@ -17,21 +18,24 @@ function Tile({ p, interactive }: { p: Participant; interactive: boolean }) {
       type="button"
       disabled={!interactive}
       className={cn(
-        'flex w-[6.5rem] shrink-0 flex-col items-center gap-2 rounded-2xl border border-white/[0.07] bg-card px-2 pt-4 pb-3 transition-colors outline-none',
-        interactive && 'hover:border-white/15 focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:border-brand data-[state=open]:bg-brand/10',
-        !presence && 'opacity-60',
+        'group flex w-[5.75rem] shrink-0 flex-col items-center gap-2 rounded-2xl px-1 py-2 transition-colors outline-none',
+        interactive && 'hover:bg-white/[0.06] focus-visible:ring-3 focus-visible:ring-ring/50 data-[state=open]:bg-white/[0.08]',
+        !presence && 'opacity-55',
       )}
       aria-label={interactive ? `Manage ${p.nickname}` : undefined}
     >
-      <Avatar name={p.nickname} seed={p.userId} size="lg" host={p.role === 'host'} />
-      <span className="max-w-full truncate text-sm font-semibold">
+      <span className="relative">
+        <Avatar name={p.nickname} seed={p.userId} size="xl" host={p.role === 'host'} className="[--avatar-ring:#1b1b18]" />
+        <span
+          className={cn('absolute right-0.5 bottom-0.5 size-3 rounded-full ring-[3px] ring-[#2a2924]', p.role === 'host' ? 'bg-warn' : toneDot(state.tone))}
+          aria-hidden
+        />
+      </span>
+      <span className="max-w-full truncate text-sm font-medium">
         {p.nickname}
-        {isMe && <span className="sr-only"> (you)</span>}
+        {isMe && <span className="text-muted-foreground"> (you)</span>}
       </span>
-      <span className="flex max-w-full items-center gap-1.5 truncate text-[0.7rem] text-muted-foreground">
-        <span className={cn('size-1.5 shrink-0 rounded-full', p.role === 'host' ? 'bg-amber-400' : toneDot(state.tone))} aria-hidden />
-        {label}
-      </span>
+      <span className="-mt-1.5 max-w-full truncate text-[0.7rem] text-muted-foreground">{label}</span>
     </button>
   )
   return interactive ? <ParticipantMenu participant={p}>{tile}</ParticipantMenu> : tile
@@ -46,18 +50,22 @@ export function ListeningNow({ onSeeAll }: { onSeeAll?: () => void }) {
   const shown = [...participants].sort((a, b) => Number(Boolean(presence[b.userId])) - Number(Boolean(presence[a.userId])))
 
   return (
-    <section aria-label="Listening now" className="border-t border-white/[0.07] pt-5">
-      <div className="mb-4 flex items-center justify-between">
-        <h3 className="font-semibold">
-          Listening now <span className="ml-1.5 text-sm text-subtle">{online}</span>
-        </h3>
-        {onSeeAll && (
-          <button type="button" onClick={onSeeAll} className="text-sm font-semibold text-violet-400 hover:text-violet-300">
-            See all
-          </button>
-        )}
-      </div>
-      <div className="no-scrollbar -mx-1 flex gap-3 overflow-x-auto px-1 pb-1">
+    <section aria-label="Listening now">
+      <SectionHeader
+        title={
+          <>
+            Listening now <span className="ml-1 text-base font-medium text-subtle tabular-nums">{online}</span>
+          </>
+        }
+        action={
+          onSeeAll && (
+            <button type="button" onClick={onSeeAll} className="font-medium hover:text-foreground">
+              See all
+            </button>
+          )
+        }
+      />
+      <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {shown.map((p) => (
           <Tile key={p.id} p={p} interactive={isHost && p.id !== me?.id} />
         ))}
@@ -73,10 +81,10 @@ export function KeyboardHints() {
     { keys: 'M', label: 'Mute' },
   ]
   return (
-    <div className="mt-5 flex flex-wrap gap-5 text-xs text-subtle">
+    <div className="mt-6 flex flex-wrap gap-5 px-1 text-xs text-subtle">
       {hints.map((h) => (
         <span key={h.label} className="flex items-center gap-2">
-          <kbd className="rounded-md border border-white/10 bg-white/[0.05] px-1.5 py-0.5 font-sans text-[0.68rem] font-semibold text-muted-foreground">{h.keys}</kbd>
+          <kbd className="rounded-md bg-white/[0.08] px-1.5 py-0.5 font-sans text-[0.68rem] font-semibold text-muted-foreground">{h.keys}</kbd>
           {h.label}
         </span>
       ))}
