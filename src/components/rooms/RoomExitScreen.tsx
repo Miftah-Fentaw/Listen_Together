@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import { DoorClosed, UserX } from 'lucide-react'
+import { PAGE } from '@/components/layout/page'
 import { Button } from '@/components/ui/button'
 
 const COPY = {
@@ -18,17 +19,17 @@ const COPY = {
 export function RoomExitScreen({ reason }: { reason: 'closed' | 'kicked' }) {
   const { title, body, icon: Icon } = COPY[reason]
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center px-4 text-center">
-      <span className="mb-6 flex size-16 items-center justify-center rounded-full border border-white/[0.07] bg-card text-muted-foreground">
-        <Icon className="size-7" aria-hidden />
+    <div className="flex min-h-full flex-col items-center justify-center px-4 py-16 text-center">
+      <span className="mb-6 flex size-20 items-center justify-center rounded-full bg-white/10">
+        <Icon className="size-8" aria-hidden />
       </span>
       <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
       <p className="mt-3 max-w-sm text-muted-foreground">{body}</p>
-      <div className="mt-10 flex flex-col gap-3 sm:flex-row">
-        <Button asChild size="xl">
-          <Link to="/explore">Explore rooms</Link>
+      <div className="mt-9 flex flex-col gap-3 sm:flex-row">
+        <Button asChild variant="brand" size="xl">
+          <Link to="/explore">Browse live rooms</Link>
         </Button>
-        <Button asChild size="xl" variant="dark">
+        <Button asChild variant="glass" size="xl">
           <Link to="/create">Create a room</Link>
         </Button>
       </div>
@@ -36,24 +37,31 @@ export function RoomExitScreen({ reason }: { reason: 'closed' | 'kicked' }) {
   )
 }
 
+const BAR = 'animate-pulse rounded-full bg-white/[0.07]'
+
 export function RoomSkeleton() {
   return (
-    <div className="flex h-dvh flex-col" aria-busy="true" aria-label="Loading room">
-      <div className="flex h-20 items-center gap-4 border-b border-white/[0.07] px-6">
-        <div className="size-9 rounded-lg bg-card" />
-        <div className="flex flex-col gap-2">
-          <div className="h-4 w-44 animate-pulse rounded bg-card" />
-          <div className="h-3 w-64 animate-pulse rounded bg-card" />
-        </div>
+    <div className={`${PAGE} pt-2 lg:pt-4`} aria-busy="true" aria-label="Loading room">
+      <div className="flex h-14 items-center gap-4">
+        <div className={`${BAR} hidden size-8 lg:block`} />
+        <div className={`${BAR} h-3.5 w-40`} />
       </div>
-      <div className="grid flex-1 gap-4 p-6 lg:grid-cols-[22rem_1fr_23rem]">
-        <div className="hidden animate-pulse rounded-[1.75rem] bg-surface lg:block" />
-        <div className="flex flex-col gap-4 rounded-[1.75rem] bg-surface p-5">
-          <div className="aspect-video w-full animate-pulse rounded-2xl bg-card" />
-          <div className="h-6 w-1/2 animate-pulse rounded bg-card" />
-          <div className="h-1.5 w-full animate-pulse rounded bg-card" />
+      <div className="mt-3 grid gap-5 rounded-[1.75rem] bg-white/[0.04] p-5 xl:grid-cols-[1fr_1.15fr]">
+        <div className="order-2 flex flex-col justify-center gap-4 xl:order-1">
+          <div className={`${BAR} h-3 w-28`} />
+          <div className={`${BAR} h-9 w-3/4`} />
+          <div className={`${BAR} h-3 w-1/2`} />
+          <div className={`${BAR} size-12`} />
         </div>
-        <div className="hidden animate-pulse rounded-[1.75rem] bg-surface lg:block" />
+        <div className="order-1 aspect-video min-h-[200px] w-full animate-pulse rounded-[1.25rem] bg-white/[0.06] xl:order-2" />
+      </div>
+      <div className="mt-8 flex flex-col gap-3">
+        {[0, 1, 2].map((i) => (
+          <div key={i} className="flex items-center gap-3">
+            <div className="size-11 animate-pulse rounded-lg bg-white/[0.06]" />
+            <div className={`${BAR} h-3 w-1/3`} />
+          </div>
+        ))}
       </div>
     </div>
   )
