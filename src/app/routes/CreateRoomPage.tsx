@@ -1,10 +1,12 @@
 import { useId, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { ArrowRight, ChevronLeft, Clock3, Crown, DoorOpen, Globe, Link2, ListMusic, Loader2, Lock, ShieldCheck } from 'lucide-react'
+import { useNavigate } from 'react-router'
+import { ArrowRight, Clock3, Crown, DoorOpen, Globe, Link2, ListMusic, Loader2, Lock, ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { ChoiceChip, Stepper } from '@/components/common/Controls'
 import { NicknameInput } from '@/components/common/NicknameInput'
 import { FieldLabel } from '@/components/common/Pills'
+import { PAGE } from '@/components/layout/page'
+import { PageHeader } from '@/components/layout/PageHeader'
 import { RoomCard } from '@/components/rooms/RoomCard'
 import { Button } from '@/components/ui/button'
 import { normalizeNickname, validateNickname } from '@/features/authentication/nickname'
@@ -40,7 +42,7 @@ const NEXT_STEPS = [
 
 function Counter({ value, max }: { value: number; max: number }) {
   return (
-    <span className={cn('text-xs tabular-nums', value >= max ? 'text-amber-300' : 'text-subtle')}>
+    <span className={cn('text-xs tabular-nums', value >= max ? 'text-warn' : 'text-subtle')}>
       {value} / {max}
     </span>
   )
@@ -98,16 +100,13 @@ export function CreateRoomPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[75rem] px-4 pt-8 pb-20 sm:px-6 sm:pt-10">
-      <Link to="/explore" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="size-4" aria-hidden />
-        Back to rooms
-      </Link>
-      <h1 className="mt-5 text-4xl font-bold tracking-tight sm:text-5xl">Create a room</h1>
-      <p className="mt-2 text-lg text-muted-foreground">Takes about ten seconds. No account needed.</p>
+    <div className={`${PAGE} pt-2 lg:pt-4 2xl:max-w-[76rem]`}>
+      <PageHeader crumbs={[{ label: 'Home', to: '/' }, { label: 'Create room' }]} className="max-lg:hidden" />
+      <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-[2.5rem] lg:mt-3">Create a room</h1>
+      <p className="mt-2 text-muted-foreground">Takes about ten seconds. No account needed.</p>
 
-      <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,42.5rem)_minmax(0,30rem)] lg:justify-between">
-        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-8 rounded-[1.75rem] border border-white/[0.07] bg-card p-6 sm:p-10">
+      <div className="mt-7 grid gap-6 2xl:grid-cols-[minmax(0,1fr)_21rem]">
+        <form onSubmit={onSubmit} noValidate className="flex flex-col gap-8 rounded-[1.75rem] bg-white/[0.045] p-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] sm:p-8">
           <div className="flex flex-col gap-2.5">
             <div className="flex items-center justify-between">
               <label htmlFor={ids.name} className="text-sm font-semibold">
@@ -124,11 +123,11 @@ export function CreateRoomPage() {
               autoFocus
               aria-invalid={errors.name ? true : undefined}
               className={cn(
-                'h-13 rounded-2xl border bg-black/30 px-4 text-[0.95rem] outline-none placeholder:text-subtle focus:ring-3',
-                errors.name ? 'border-error/80 focus:ring-error/20' : 'border-white/10 focus:border-brand focus:ring-brand/25',
+                'h-13 rounded-2xl border bg-surface px-4 text-[0.95rem] outline-none placeholder:text-subtle focus:ring-3',
+                errors.name ? 'border-error/80 focus:ring-error/20' : 'border-border focus:border-brand focus:ring-brand/25',
               )}
             />
-            {errors.name && <p className="text-xs text-red-300">{errors.name}</p>}
+            {errors.name && <p className="text-xs text-error">{errors.name}</p>}
           </div>
 
           <div className="flex flex-col gap-2.5">
@@ -145,7 +144,7 @@ export function CreateRoomPage() {
               maxLength={ROOM_DESCRIPTION_MAX}
               rows={3}
               placeholder="Slow beats for coding, reading and winding down."
-              className="resize-none rounded-2xl border border-white/10 bg-black/30 px-4 py-3.5 text-[0.95rem] outline-none placeholder:text-subtle focus:border-brand focus:ring-3 focus:ring-brand/25"
+              className="resize-none rounded-2xl border border-border bg-surface px-4 py-3.5 text-[0.95rem] outline-none placeholder:text-subtle focus:border-brand focus:ring-3 focus:ring-brand/25"
             />
           </div>
 
@@ -163,13 +162,13 @@ export function CreateRoomPage() {
                     onClick={() => setVisibility(value)}
                     className={cn(
                       'relative flex flex-col items-start gap-2 rounded-2xl border p-5 text-left transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
-                      selected ? 'border-brand bg-brand/[0.09]' : 'border-white/10 bg-black/30 hover:border-white/20',
+                      selected ? 'border-brand/70 bg-brand/[0.09]' : 'border-border bg-surface hover:border-input',
                     )}
                   >
                     <span
                       className={cn(
                         'flex size-10 items-center justify-center rounded-xl',
-                        selected ? 'bg-brand text-white' : 'bg-raised text-muted-foreground',
+                        selected ? 'bg-brand text-brand-foreground' : 'bg-raised text-muted-foreground',
                       )}
                     >
                       <Icon className="size-5" aria-hidden />
@@ -179,7 +178,7 @@ export function CreateRoomPage() {
                     <span
                       className={cn(
                         'absolute top-5 right-5 flex size-5 items-center justify-center rounded-full border-2',
-                        selected ? 'border-brand' : 'border-white/25',
+                        selected ? 'border-brand' : 'border-white/30',
                       )}
                       aria-hidden
                     >
@@ -239,9 +238,9 @@ export function CreateRoomPage() {
             <p className="text-xs text-subtle">People beyond the limit will see “Room is full”.</p>
           </div>
 
-          <div className="flex flex-col gap-5 border-t border-white/[0.07] pt-7 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-5 border-t border-border pt-7 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-3">
-              <span className="flex size-9 items-center justify-center rounded-full bg-amber-400/12 text-amber-400">
+              <span className="flex size-9 items-center justify-center rounded-full bg-warn/10 text-warn">
                 <Crown className="size-4.5" aria-hidden />
               </span>
               <div>
@@ -249,7 +248,7 @@ export function CreateRoomPage() {
                 <p className="text-sm text-muted-foreground">Control playback and manage the room.</p>
               </div>
             </div>
-            <Button type="submit" size="2xl" disabled={submitting || !isSupabaseConfigured}>
+            <Button type="submit" variant="brand" size="2xl" disabled={submitting || !isSupabaseConfigured}>
               {submitting ? <Loader2 className="animate-spin" data-icon="inline-start" /> : <ArrowRight data-icon="inline-start" />}
               {submitting ? 'Creating…' : 'Create Room'}
             </Button>
@@ -257,8 +256,8 @@ export function CreateRoomPage() {
           {!isSupabaseConfigured && <p className="-mt-4 text-right text-xs text-muted-foreground">Connect Supabase to create rooms.</p>}
         </form>
 
-        <aside className="flex flex-col gap-6">
-          <div>
+        <aside className="grid gap-4 md:grid-cols-2 2xl:flex 2xl:flex-col">
+          <div className="md:col-span-2 2xl:col-span-1">
             <div className="mb-3 flex items-center justify-between">
               <FieldLabel>Live preview</FieldLabel>
               <span className="text-xs text-subtle">{visibility === 'private' ? 'Private rooms stay off Explore' : 'How it looks on Explore'}</span>
@@ -283,12 +282,12 @@ export function CreateRoomPage() {
             />
           </div>
 
-          <div className="rounded-[1.75rem] border border-white/[0.07] bg-card p-7">
-            <h2 className="text-lg font-semibold">What happens next</h2>
-            <ul className="mt-5 flex flex-col gap-5">
+          <div className="rounded-[1.5rem] bg-white/[0.045] p-6 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]">
+            <h2 className="font-semibold">What happens next</h2>
+            <ul className="mt-4 flex flex-col gap-4">
               {NEXT_STEPS.map(({ icon: Icon, title, body }) => (
                 <li key={title} className="flex items-center gap-4">
-                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-raised text-muted-foreground">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white/10 text-foreground/85">
                     <Icon className="size-4.5" aria-hidden />
                   </span>
                   <div>
@@ -300,8 +299,8 @@ export function CreateRoomPage() {
             </ul>
           </div>
 
-          <div className="flex items-start gap-4 rounded-[1.75rem] border border-brand/25 bg-brand/[0.06] p-7">
-            <ShieldCheck className="mt-0.5 size-5 shrink-0 text-violet-400" aria-hidden />
+          <div className="flex items-start gap-4 rounded-[1.5rem] border border-brand/20 bg-brand/[0.06] p-6">
+            <ShieldCheck className="mt-0.5 size-5 shrink-0 text-brand" aria-hidden />
             <p className="text-sm text-muted-foreground">
               No sign-up. We only keep an anonymous session so you stay in the room after a refresh.
             </p>
