@@ -31,7 +31,7 @@ import type { Room, RoomVisibility } from '@/types/domain'
 
 function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-4 border-b border-white/[0.06] py-3.5 last:border-0">
+    <label className="flex cursor-pointer items-center justify-between gap-4 border-b border-border py-3.5 last:border-0">
       <span className="text-[0.95rem]">{label}</span>
       <Switch checked={checked} onCheckedChange={onChange} />
     </label>
@@ -198,7 +198,7 @@ function SettingsForm({ room, onDone }: { room: Room; onDone: () => void }) {
 
         <section className="flex flex-col gap-2.5">
           <FieldLabel>{room.visibility === 'private' ? 'Invite' : 'Room code'}</FieldLabel>
-          <div className="flex h-13 items-center gap-3 rounded-2xl border border-white/10 bg-black/30 pr-2 pl-4">
+          <div className="flex h-13 items-center gap-3 rounded-2xl border border-border bg-surface pr-2 pl-4">
             <span className="flex-1 font-semibold tracking-wide">{shownCode ?? 'Hidden — reset to get a new one'}</span>
             {shownCode && (
               <button type="button" onClick={() => copy(shownCode)} className="text-muted-foreground hover:text-foreground" aria-label="Copy code">
@@ -206,7 +206,7 @@ function SettingsForm({ room, onDone }: { room: Room; onDone: () => void }) {
               </button>
             )}
             {room.visibility === 'private' && (
-              <button type="button" onClick={resetCode} disabled={busy === 'reset'} className="px-2 text-sm font-semibold text-violet-400 hover:text-violet-300">
+              <button type="button" onClick={resetCode} disabled={busy === 'reset'} className="px-2 text-sm font-semibold text-brand hover:text-brand/80">
                 {busy === 'reset' ? 'Resetting…' : 'Reset code'}
               </button>
             )}
@@ -217,13 +217,13 @@ function SettingsForm({ room, onDone }: { room: Room; onDone: () => void }) {
           <AlertDialogTrigger asChild>
             <button
               type="button"
-              className="flex h-14 items-center gap-3 rounded-2xl border border-error/40 bg-error/[0.07] px-5 font-semibold text-red-300 transition-colors hover:bg-error/12"
+              className="flex h-14 items-center gap-3 rounded-2xl border border-error/40 bg-error/[0.07] px-5 font-semibold text-error transition-colors hover:bg-error/12"
             >
               <Power className="size-5" aria-hidden />
               End room for everyone
             </button>
           </AlertDialogTrigger>
-          <AlertDialogContent className="rounded-3xl border border-white/[0.08] bg-card">
+          <AlertDialogContent className="rounded-3xl border border-border bg-card">
             <AlertDialogHeader>
               <AlertDialogTitle>End “{room.name}”?</AlertDialogTitle>
               <AlertDialogDescription>
@@ -233,7 +233,8 @@ function SettingsForm({ room, onDone }: { room: Room; onDone: () => void }) {
             <AlertDialogFooter>
               <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
               <AlertDialogAction
-                className="rounded-full bg-error text-white hover:bg-error/90"
+                variant="danger"
+                className="rounded-full"
                 onClick={(e) => {
                   e.preventDefault()
                   void end()
@@ -246,7 +247,7 @@ function SettingsForm({ room, onDone }: { room: Room; onDone: () => void }) {
           </AlertDialogContent>
         </AlertDialog>
       </div>
-      <div className="flex gap-3 border-t border-white/[0.07] p-6">
+      <div className="flex gap-3 border-t border-border p-6">
         <Button variant="dark" size="2xl" className="flex-1" onClick={onDone}>
           Cancel
         </Button>
@@ -264,7 +265,7 @@ export function SettingsSheet({ open, onOpenChange }: { open: boolean; onOpenCha
   if (!room) return null
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="flex w-full flex-col gap-0 border-white/[0.08] bg-card p-0 sm:max-w-[26.5rem] sm:rounded-l-3xl">
+      <SheetContent side="right" className="flex w-full flex-col gap-0 border-border bg-card p-0 sm:max-w-[26.5rem] sm:rounded-l-3xl">
         <SheetHeader className="px-6 pt-7 pb-5">
           <SheetTitle className="text-2xl font-bold">Room settings</SheetTitle>
           <SheetDescription>Only you, the host, can see this.</SheetDescription>
