@@ -1,8 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { MessageCircle, Users } from 'lucide-react'
 import { Segmented } from '@/components/common/Controls'
+import { PAGE } from '@/components/layout/page'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { selectOnlineCount, useRoomStore } from '@/stores/room-store'
+import { useShellStore } from '@/stores/shell-store'
 import { ChatView } from './ChatView'
 import { ConnectionBanner } from './ConnectionBanner'
 import { KeyboardHints, ListeningNow } from './ListeningNow'
@@ -10,10 +13,9 @@ import { PeopleView } from './PeopleView'
 import { PlayerCard } from './PlayerCard'
 import { QueueCard, type QueueCardHandle } from './QueueCard'
 import { MobileRoomHeader, RoomHeader } from './RoomHeader'
+import { RoomHero } from './RoomHero'
 
 type Tab = 'queue' | 'chat' | 'people'
-
-const CARD = 'rounded-[1.75rem] border border-white/[0.07] bg-surface'
 
 function useUnread(tab: Tab) {
   const count = useRoomStore((s) => s.messages.length)
@@ -33,28 +35,23 @@ function useUnread(tab: Tab) {
   return { unread, markLeaving }
 }
 
-function TabLabel({ icon: Icon, label, badge }: { icon: typeof Users; label: string; badge?: number | string }) {
-  return (
-    <>
-      <Icon className="size-4" aria-hidden />
-      {label}
-      {badge ? <span className="text-subtle">· {badge}</span> : null}
-    </>
-  )
+function Badge({ n }: { n: number }) {
+  if (n <= 0) return null
+  return <span className="rounded-full bg-brand px-1.5 text-[0.65rem] leading-4 font-bold text-brand-foreground">{n > 99 ? '99+' : n}</span>
 }
 
 /**
- * Three layouts, one at a time (only one <PlayerSlot> may exist):
- *   ≥1280px  queue | player | chat/people
- *   ≥1024px  player | queue/chat/people
- *   <1024px  mobile: player on top, tabs below
+ * Two layouts, one at a time (only one <PlayerSlot> may exist):
+ *   ≥1024px  hero + queue + listeners in the main panel; chat and people in
+ *            the window's right-hand column
+ *   <1024px  phone: player on top, Queue / Chat / People tabs below
  */
 export function RoomScreen({ welcome }: { welcome: boolean }) {
-  const wide = useMediaQuery('(min-width: 1280px)')
-  const medium = useMediaQuery('(min-width: 1024px)')
+  const desktop = useMediaQuery('(min-width: 1024px)')
+  const rightPanel = useShellStore((s) => s.rightPanel)
   const queueRef = useRef<QueueCardHandle>(null)
   const online = useRoomStore(selectOnlineCount)
-  const [tab, setTabState] = useState<Tab>(wide ? 'chat' : 'queue')
+  const [tab, setTabState] = useState<Tab>(desktop ? 'chat' : 'queue')
   const { unread, markLeaving } = useUnread(tab)
 
   const setTab = (next: Tab) => {
@@ -62,68 +59,74 @@ export function RoomScreen({ welcome }: { welcome: boolean }) {
     setTabState(next)
   }
   const focusAdd = () => {
-    if (!wide) setTab('queue')
-    window.requestAnimationFrame(() => queueRef.current?.focusAdd())
+    if (!desktop) setTab('queue')
+    window.requestAnimationFrame(() => {
+      queueRef.current?.focusAdd()
+    })
   }
 
-  const chatLabel = <TabLabel icon={MessageCircle} label="Chat" badge={unread > 0 ? (unread > 99 ? '99+' : unread) : undefined} />
-  const peopleLabel = <TabLabel icon={Users} label="People" badge={online || undefined} />
-
-  if (wide || medium) {
-    const sideTabs = wide
-      ? [
-          { value: 'chat' as Tab, label: chatLabel },
-          { value: 'people' as Tab, label: peopleLabel },
-        ]
-      : [
-          // Three tabs in a narrower panel: text only.
-          { value: 'queue' as Tab, label: 'Queue' },
-          { value: 'chat' as Tab, label: <>Chat{unread > 0 && <span className="text-subtle">· {unread > 99 ? '99+' : unread}</span>}</> },
-          { value: 'people' as Tab, label: <>People<span className="text-subtle">· {online}</span></> },
-        ]
-    const sideTab = sideTabs.some((t) => t.value === tab) ? tab : sideTabs[0].value
-
+  if (desktop) {
+    const sideTab = tab === 'people' ? 'people' : 'chat'
     return (
-      <div className="flex h-dvh flex-col overflow-hidden bg-background">
-        <RoomHeader welcome={welcome} />
-        <ConnectionBanner />
-        <div
-          className={
-            wide
-              ? 'grid min-h-0 flex-1 grid-cols-[minmax(19rem,22rem)_minmax(0,1fr)_minmax(20rem,23rem)] gap-4 p-6'
-              : 'grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_minmax(21rem,24rem)] gap-4 p-5'
-          }
-        >
-          {wide && <QueueCard ref={queueRef} className={`${CARD} p-5`} />}
-
-          <main className={`${CARD} scroll-thin min-h-0 overflow-y-auto p-5`} data-player-clip>
-            <div className="mx-auto max-w-3xl">
-              <PlayerCard onAddTrack={focusAdd} />
-              <div className="mt-6">
-                <ListeningNow onSeeAll={() => setTab('people')} />
-              </div>
-              <KeyboardHints />
-            </div>
-          </main>
-
-          <aside className={`${CARD} flex min-h-0 flex-col p-4`}>
-            <Segmented label="Room panels" value={sideTab} onChange={setTab} options={sideTabs} />
-            <div className="mt-2 flex min-h-0 flex-1 flex-col px-1 pb-1">
-              {sideTab === 'queue' && <QueueCard ref={queueRef} className="mt-3 flex-1" />}
-              {sideTab === 'chat' && <ChatView />}
-              {sideTab === 'people' && <PeopleView />}
-            </div>
-          </aside>
+      <>
+        <div className={`${PAGE} pt-2 pb-6 lg:pt-4`}>
+          <RoomHeader welcome={welcome} />
+          <ConnectionBanner />
+          <div className="mt-3">
+            <RoomHero onAddTrack={focusAdd} />
+          </div>
+          <div className="mt-8 grid gap-8">
+            <QueueCard ref={queueRef} />
+            <ListeningNow onSeeAll={() => setTab('people')} />
+          </div>
+          <KeyboardHints />
         </div>
-      </div>
+        {rightPanel &&
+          createPortal(
+            <div data-room-panel className="flex min-h-0 flex-1 flex-col p-4">
+              <Segmented
+                label="Room panels"
+                value={sideTab}
+                onChange={setTab}
+                size="sm"
+                options={[
+                  {
+                    value: 'chat',
+                    label: (
+                      <>
+                        <MessageCircle className="size-4" aria-hidden />
+                        Chat
+                        <Badge n={unread} />
+                      </>
+                    ),
+                  },
+                  {
+                    value: 'people',
+                    label: (
+                      <>
+                        <Users className="size-4" aria-hidden />
+                        People
+                        <span className="text-subtle tabular-nums">{online}</span>
+                      </>
+                    ),
+                  },
+                ]}
+              />
+              <div className="mt-2 flex min-h-0 flex-1 flex-col px-1">
+                {sideTab === 'chat' ? <ChatView /> : <PeopleView />}
+              </div>
+            </div>,
+            rightPanel,
+          )}
+      </>
     )
   }
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-background">
+    <div className="flex h-full flex-col overflow-hidden">
       <MobileRoomHeader welcome={welcome} />
       <ConnectionBanner />
-      <div className="px-4 pt-1">
+      <div className="px-4 pt-3">
         <PlayerCard compact={tab !== 'queue'} mobile onAddTrack={focusAdd} />
       </div>
       <div className="px-4 pt-4">
@@ -134,7 +137,15 @@ export function RoomScreen({ welcome }: { welcome: boolean }) {
           size="sm"
           options={[
             { value: 'queue', label: 'Queue' },
-            { value: 'chat', label: <>Chat{unread > 0 && <span className="rounded-full bg-brand px-1.5 text-[0.65rem] text-white">{unread > 99 ? '99+' : unread}</span>}</> },
+            {
+              value: 'chat',
+              label: (
+                <>
+                  Chat
+                  <Badge n={unread} />
+                </>
+              ),
+            },
             { value: 'people', label: 'People' },
           ]}
         />
