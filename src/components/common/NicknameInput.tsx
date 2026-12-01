@@ -34,10 +34,10 @@ export function NicknameInput({
       </label>
       <div
         className={cn(
-          'flex h-13 items-center gap-3 rounded-2xl border bg-black/30 pr-1.5 pl-4 transition-colors focus-within:ring-3',
+          'flex h-12 items-center gap-3 rounded-2xl border bg-surface pr-1.5 pl-4 transition-colors focus-within:bg-white/10 focus-within:ring-3',
           error
-            ? 'border-error/80 focus-within:ring-error/20'
-            : 'border-white/10 focus-within:border-brand focus-within:ring-brand/25',
+            ? 'border-error/70 focus-within:ring-error/20'
+            : 'border-transparent focus-within:border-brand/60 focus-within:ring-brand/20',
         )}
       >
         {withIcon && <UserRound className="size-4.5 shrink-0 text-muted-foreground" aria-hidden />}
@@ -57,14 +57,14 @@ export function NicknameInput({
         <button
           type="button"
           onClick={() => onChange(reroll())}
-          className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-white/[0.06] text-muted-foreground transition-colors hover:text-foreground"
+          className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white/10 text-muted-foreground transition-colors hover:text-foreground"
           aria-label="Suggest a random nickname"
           title="Random nickname"
         >
           <Dices className="size-4.5" />
         </button>
       </div>
-      <p id={`${id}-hint`} className={cn('text-xs', error ? 'text-red-300' : 'text-subtle')}>
+      <p id={`${id}-hint`} className={cn('text-xs', error ? 'text-error' : 'text-muted-foreground')}>
         {error ?? hint}
       </p>
     </div>
