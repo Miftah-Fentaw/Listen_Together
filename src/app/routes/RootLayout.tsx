@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, Outlet, ScrollRestoration, useParams } from 'react-router'
+import { Navigate, Outlet, useParams } from 'react-router'
 import { RoomSkeleton } from '@/components/rooms/RoomExitScreen'
 import { RoomSessionHost } from '@/features/session/RoomSession'
 
@@ -9,8 +9,7 @@ const RoomPage = lazy(() => import('./RoomPage'))
 export function RootLayout() {
   return (
     <>
-      {/* Fresh page loads all share the key "default"; key those by path instead. */}
-      <ScrollRestoration getKey={(location) => (location.key === 'default' ? location.pathname : location.key)} />
+      {/* The shell's main panel scrolls (not the window) and resets itself. */}
       <Outlet />
       {/* Keeps the active room (and its player) alive across pages. */}
       <RoomSessionHost />
