@@ -45,7 +45,7 @@ export function ParticipantMenu({ participant, children }: { participant: Partic
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>{children}</DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-60 rounded-2xl border border-white/[0.08] bg-card p-1.5">
+        <DropdownMenuContent align="end" className="w-60 rounded-2xl border border-border bg-card p-1.5">
           <div className="flex items-center gap-3 px-2.5 py-2.5">
             <Avatar name={participant.nickname} seed={participant.userId} size="md" />
             <div className="min-w-0">
@@ -55,7 +55,7 @@ export function ParticipantMenu({ participant, children }: { participant: Partic
           </div>
           <DropdownMenuSeparator />
           <DropdownMenuItem className="h-10 rounded-xl" onSelect={() => setConfirm('host')}>
-            <Crown className="text-amber-400" />
+            <Crown className="text-warn" />
             Make host
           </DropdownMenuItem>
           <DropdownMenuItem
@@ -85,7 +85,7 @@ export function ParticipantMenu({ participant, children }: { participant: Partic
       </DropdownMenu>
 
       <AlertDialog open={confirm !== null} onOpenChange={(o) => !o && setConfirm(null)}>
-        <AlertDialogContent className="rounded-3xl border border-white/[0.08] bg-card">
+        <AlertDialogContent className="rounded-3xl border border-border bg-card">
           <AlertDialogHeader>
             <AlertDialogTitle>{confirm === 'kick' ? `Remove ${participant.nickname}?` : `Make ${participant.nickname} the host?`}</AlertDialogTitle>
             <AlertDialogDescription>
@@ -97,7 +97,8 @@ export function ParticipantMenu({ participant, children }: { participant: Partic
           <AlertDialogFooter>
             <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
             <AlertDialogAction
-              className={confirm === 'kick' ? 'rounded-full bg-error text-white hover:bg-error/90' : 'rounded-full'}
+              variant={confirm === 'kick' ? 'danger' : 'default'}
+              className="rounded-full"
               onClick={() =>
                 confirm === 'kick'
                   ? run(() => kickParticipant(roomId, participant.id), { title: `${participant.nickname} was removed` })
