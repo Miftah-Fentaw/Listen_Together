@@ -1,5 +1,5 @@
 import { createBrowserRouter } from 'react-router'
-import { MarketingLayout } from '@/components/layout/MarketingLayout'
+import { AppShell } from '@/components/layout/AppShell'
 import { CreateRoomPage } from './routes/CreateRoomPage'
 import { ExplorePage } from './routes/ExplorePage'
 import { JoinPage } from './routes/JoinPage'
@@ -15,7 +15,7 @@ export const router = createBrowserRouter([
     errorElement: <RouteError />,
     children: [
       {
-        element: <MarketingLayout />,
+        element: <AppShell />,
         children: [
           { index: true, element: <LandingPage /> },
           { path: 'explore', element: <ExplorePage /> },
@@ -24,10 +24,10 @@ export const router = createBrowserRouter([
           { path: 'j/:code', element: <JoinPage /> },
           { path: 'join/:code', element: <JoinPage /> },
           { path: 'r/:slug/ready', element: <RoomReadyPage /> },
+          { path: 'r/:slug', element: <LazyRoomPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },
-      { path: 'r/:slug', element: <LazyRoomPage /> },
       { path: 'room/:slug', element: <LegacyRoomRedirect /> },
     ],
   },
