@@ -136,8 +136,13 @@ The session (realtime channel, heartbeat, YouTube player) lives at the app root,
 
 - A participant counts as **active** if seen in the last 60 s (20 s heartbeat). The host counts as disconnected after 90 s, and the longest-present active listener is promoted on the next heartbeat or cleanup run.
 - Participants disconnected for 10 minutes are released. If they come back, they rejoin automatically: public rooms through the saved nickname, private rooms through the code saved on that device.
-- Rooms close once they have had no active listeners for the grace period (default 15 min), or 24 h after their last activity. Clients get a `room_closed` broadcast. Hosts can also close a room manually.
-- One participant disconnecting never deletes a room.
+- **Nothing is kept after a room ends.** Deleting a room removes its participants, queue, chat, invite code, bans and event log in the same transaction. A room is deleted when:
+  - the host clicks *End room for everyone*
+  - the last person in it clicks *Leave*
+  - nobody has been connected for 5 minutes (people who just closed the tab), or 24 h have passed since its last activity
+- Clients get a `room_closed` broadcast, and listeners on the page see "This room has closed".
+- The 5-minute cleanup job also deletes what room deletion can't reach directly: Supabase's stored copies of the room's live messages (`realtime.messages`), room-scoped rate-limit counters, and anonymous users who are in no room and haven't signed in for a day. Their browser simply gets a new anonymous session next time.
+- One participant disconnecting never deletes a room while others are still in it.
 
 ---
 
@@ -187,4 +192,3 @@ These checks need a configured Supabase project and **separate browser sessions*
 - The design’s FAQ, Status, Privacy and Terms footer links have no pages yet, so the footer links only to pages that exist (plus YouTube’s terms and Google’s privacy policy).
 - A removed listener stops receiving events when their client honours the removal, or at their next channel re-authorisation. A modified client could keep listening to broadcasts until then.
 - Anonymous users can create new identities by clearing storage. Rate limits apply per IP as well as per identity. Enable CAPTCHA for anonymous sign-ins in production.
-- Old anonymous auth users are not purged automatically. Schedule a periodic cleanup of `auth.users where is_anonymous` once you decide on a retention window.

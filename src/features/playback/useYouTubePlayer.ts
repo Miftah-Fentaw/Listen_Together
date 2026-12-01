@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { loadYouTubeApi, PlayerState } from '@/lib/youtube/iframe-api'
 
 /** A small, null-safe facade over YT.Player. Every call is a no-op until ready. */
@@ -21,7 +21,12 @@ export interface PlayerError {
   videoId: string | null
 }
 
-export function useYouTubePlayer(hostRef: RefObject<HTMLDivElement | null>) {
+/**
+ * Creates the YouTube player inside `host`. Takes the element itself (not a
+ * ref) so the player is created whenever the container mounts, even if that
+ * happens after this hook first runs.
+ */
+export function useYouTubePlayer(host: HTMLDivElement | null) {
   const playerRef = useRef<YT.Player | null>(null)
   const videoIdRef = useRef<string | null>(null)
   const [ready, setReady] = useState(false)
@@ -31,7 +36,6 @@ export function useYouTubePlayer(hostRef: RefObject<HTMLDivElement | null>) {
   const [attempt, setAttempt] = useState(0)
 
   useEffect(() => {
-    const host = hostRef.current
     if (!host) return
     let cancelled = false
     let player: YT.Player | null = null
@@ -96,7 +100,7 @@ export function useYouTubePlayer(hostRef: RefObject<HTMLDivElement | null>) {
       mount.remove()
       host.replaceChildren()
     }
-  }, [hostRef, attempt])
+  }, [host, attempt])
 
   const handle = useMemo<PlayerHandle>(() => {
     const p = () => playerRef.current

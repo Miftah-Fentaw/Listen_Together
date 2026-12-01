@@ -6,7 +6,7 @@
 // <PlayerSlot>; anywhere else it docks as the mini-player. Per YouTube's
 // policies the video stays visible while it plays, at 200 px or taller.
 
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
 import { toast } from 'sonner'
@@ -83,9 +83,11 @@ function ActiveSession({ roomId, userId }: { roomId: string; userId: string }) {
 function FloatingPlayer() {
   const navigate = useNavigate()
   const containerRef = useRef<HTMLDivElement>(null)
-  const hostRef = useRef<HTMLDivElement>(null)
+  // State, not a ref: the container only exists once the room has loaded, and
+  // the player must be created at that moment.
+  const [hostEl, setHostEl] = useState<HTMLDivElement | null>(null)
   const slot = usePlayerSlot((s) => s.slot)
-  const { status, isIdle } = usePlayerEngine(hostRef)
+  const { status, isIdle } = usePlayerEngine(hostEl)
 
   const room = useRoomStore((s) => s.room)
   const current = useRoomStore((s) => s.queue.find((q) => q.id === s.room?.currentItemId) ?? null)
@@ -151,7 +153,7 @@ function FloatingPlayer() {
     >
       {/* Stable wrapper: the YouTube iframe must never be re-parented. */}
       <div className={cn(inSlot ? 'absolute inset-0' : 'relative aspect-video min-h-[200px] w-full bg-black', !inSlot && hideVideo && 'hidden')}>
-        <div ref={hostRef} className="absolute inset-0 [&>iframe]:size-full" />
+        <div ref={setHostEl} className="absolute inset-0 [&>iframe]:size-full" />
       </div>
 
       {!inSlot && (

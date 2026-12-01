@@ -6,13 +6,19 @@ import type { QueueItem } from '@/types/domain'
 
 export async function addTrack(roomId: string, url: string): Promise<QueueItem> {
   const res = await callRpc<{ item: QueueItemRow; room: RoomRow }>('queue_add', { p_room_id: roomId, p_url: url })
-  useRoomStore.getState().setRoom(mapRoom(res.room))
-  return mapQueueItem(res.item)
+  const item = mapQueueItem(res.item)
+  const store = useRoomStore.getState()
+  // Show our own change right away; the broadcast refresh confirms it for everyone.
+  store.setQueue([...store.queue.filter((q) => q.id !== item.id), item])
+  store.setRoom(mapRoom(res.room))
+  return item
 }
 
 export async function removeTrack(roomId: string, itemId: string): Promise<void> {
   const res = await callRpc<{ room: RoomRow }>('queue_remove', { p_room_id: roomId, p_item_id: itemId })
-  if (res?.room) useRoomStore.getState().setRoom(mapRoom(res.room))
+  const store = useRoomStore.getState()
+  store.setQueue(store.queue.filter((q) => q.id !== itemId))
+  if (res?.room) store.setRoom(mapRoom(res.room))
 }
 
 export async function reorderQueue(roomId: string, itemIds: string[]): Promise<void> {

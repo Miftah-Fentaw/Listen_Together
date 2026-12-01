@@ -2,7 +2,7 @@
 // metrics, the actions the UI calls, presence status and keyboard shortcuts.
 // Lives at the app root so playback continues while browsing (mini-player).
 
-import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { toast } from 'sonner'
 import { updatePlayback, type PlaybackAction } from '@/features/playback/api'
 import { serverNow } from '@/features/playback/clock'
@@ -28,7 +28,7 @@ const PRESENCE_STATUS: Record<PlayerStatus, ListenerStatus> = {
   error: 'buffering',
 }
 
-export function usePlayerEngine(hostRef: RefObject<HTMLDivElement | null>) {
+export function usePlayerEngine(host: HTMLDivElement | null) {
   const room = useRoomStore((s) => s.room)
   const canControl = useRoomStore(selectCanControl)
   const canSkip = useRoomStore(selectCanSkip)
@@ -36,7 +36,7 @@ export function usePlayerEngine(hostRef: RefObject<HTMLDivElement | null>) {
   const muted = usePlayerPrefs((s) => s.muted)
   const setRuntime = usePlayerRuntime((s) => s.set)
 
-  const { handle: player, ready, playerState, error, apiError, retry } = useYouTubePlayer(hostRef)
+  const { handle: player, ready, playerState, error, apiError, retry } = useYouTubePlayer(host)
   const roomId = room?.id ?? null
 
   const playback = useMemo(

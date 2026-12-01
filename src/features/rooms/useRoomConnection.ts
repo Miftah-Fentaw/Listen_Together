@@ -127,11 +127,11 @@ export function useRoomConnection(roomId: string | null, userId: string | null) 
             store().setConnection('connected')
             joined = true
             await channel?.track(myPresence)
-            if (subscribedOnce) {
-              // Reconnected: we may have missed events. Re-read everything.
-              void syncClock(3)
-              void refreshAll()
-            }
+            // Events sent before this moment never reached us: on the first
+            // connect (gap since the initial load) and on every reconnect,
+            // re-read the room so nothing stays missing.
+            if (subscribedOnce) void syncClock(3)
+            void refreshAll()
             subscribedOnce = true
           } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
             store().setConnection(navigator.onLine ? 'reconnecting' : 'offline')
