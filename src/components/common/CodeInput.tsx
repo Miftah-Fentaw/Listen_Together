@@ -39,7 +39,7 @@ export function CodeInput({ value, onChange, error, size = 'md', autoFocus, labe
     <div className={cn('flex items-center gap-1', size === 'lg' ? 'sm:gap-2' : 'sm:gap-1.5')} role="group" aria-label={label}>
       {chars.map((char, i) => (
         <span key={i} className="contents">
-          {i === 4 && <span className="h-0.5 w-2.5 shrink-0 rounded bg-white/25" aria-hidden />}
+          {i === 4 && <span className="h-0.5 w-2.5 shrink-0 rounded bg-subtle" aria-hidden />}
           <input
             ref={(el) => {
               refs.current[i] = el
@@ -81,13 +81,13 @@ export function CodeInput({ value, onChange, error, size = 'md', autoFocus, labe
               else if (e.key === 'ArrowRight') focus(i + 1)
             }}
             className={cn(
-              'rounded-xl border bg-black/30 text-center font-semibold uppercase caret-brand transition-colors outline-none',
+              'rounded-xl border bg-surface text-center font-semibold uppercase caret-brand transition-colors outline-none',
               box,
               error
-                ? 'border-error/80 text-red-200'
+                ? 'border-error/70 bg-error/10 text-error'
                 : char.trim()
-                  ? 'border-white/15 text-foreground'
-                  : 'border-white/10',
+                  ? 'border-input bg-white/10 text-foreground'
+                  : 'border-transparent',
               !error && 'focus:border-brand focus:ring-3 focus:ring-brand/25',
             )}
           />
@@ -104,8 +104,8 @@ export function CodeDisplay({ code, className }: { code: string; className?: str
     <div className={cn('flex items-center gap-1.5 sm:gap-2', className)} aria-label={`Invite code ${code}`}>
       {chars.map((c, i) => (
         <span key={i} className="contents">
-          {i === 4 && <span className="mx-1 h-0.5 w-3 rounded bg-white/25" aria-hidden />}
-          <span className="flex h-14 w-9 items-center justify-center rounded-xl border border-white/12 bg-black/30 text-2xl font-bold sm:h-[4.5rem] sm:w-12 sm:text-3xl">
+          {i === 4 && <span className="mx-1 h-0.5 w-3 rounded bg-subtle" aria-hidden />}
+          <span className="flex h-14 w-9 items-center justify-center rounded-xl bg-surface text-2xl font-semibold sm:h-[4.5rem] sm:w-12 sm:text-3xl">
             {c}
           </span>
         </span>
