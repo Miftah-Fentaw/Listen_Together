@@ -17,6 +17,7 @@ import { joinTarget } from '@/components/rooms/join-target'
 import { RoomList, RoomListSkeleton } from '@/components/rooms/RoomList'
 import { Button } from '@/components/ui/button'
 import { usePublicRooms } from '@/features/rooms/usePublicRooms'
+import { usePageSeo } from '@/hooks/usePageSeo'
 import { isSupabaseConfigured } from '@/lib/supabase/client'
 import type { PublicRoomSummary } from '@/types/domain'
 
@@ -64,7 +65,7 @@ function Hero({ top, people }: { top: PublicRoomSummary | undefined; people: num
       <div className="relative flex min-h-[15.5rem] max-w-[30rem] flex-col justify-center gap-4 p-6 sm:min-h-[18rem] sm:p-9">
         <p className="flex items-center gap-2 text-sm text-foreground/85">
           <BadgeCheck className="size-5 fill-info text-ink" aria-hidden />
-          No account needed
+          VibeShare · No account needed
         </p>
         <h1 id="hero-title" className="text-[2.6rem] leading-[1.02] font-bold tracking-[-0.03em] sm:text-[3.4rem] 2xl:text-6xl">
           Listen Together
@@ -149,6 +150,11 @@ function PopularRooms({ onJoin }: { onJoin: (t: JoinTarget) => void }) {
 }
 
 export function LandingPage() {
+  usePageSeo({
+    description:
+      'VibeShare is a free Listen Together platform for real-time social music rooms. Create a public or private room, queue YouTube tracks, chat live, and listen in sync with friends — no account required.',
+    path: '/',
+  })
   const [target, setTarget] = useState<JoinTarget | null>(null)
   // The hero shows the busiest room's artwork and the live headcount; the genre
   // wall counts live rooms per genre.
