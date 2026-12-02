@@ -4,6 +4,8 @@
 @import "@fontsource-variable/inter";
 
 @custom-variant dark (&:is(.dark *));
+/* Big bottom navigation: tablets and up, but not a phone held sideways. */
+@custom-variant nav-lg (@media (min-width: 48rem) and (min-height: 37.5rem));
 
 @theme inline {
   --font-heading: var(--font-sans);
@@ -90,6 +92,27 @@
   --destructive: var(--error);
   --ring: var(--brand);
   --radius: 0.75rem;
+  /* Bottom navigation: height (without the safe area) and icon sizes. */
+  --nav-h: 6.25rem;
+  --nav-icon: 1.875rem;
+  --nav-icon-active: 3.5rem;
+}
+
+@media (min-width: 48rem) and (min-height: 37.5rem) {
+  :root {
+    --nav-h: clamp(6.75rem, 14.5vh, 8.5rem);
+    --nav-icon: clamp(2.125rem, 4.6vh, 2.625rem);
+    --nav-icon-active: clamp(3.75rem, 9.2vh, 5.25rem);
+  }
+}
+
+/* A phone held sideways has little height to spare. */
+@media (max-height: 30rem) {
+  :root {
+    --nav-h: 4.75rem;
+    --nav-icon: 1.375rem;
+    --nav-icon-active: 2.625rem;
+  }
 }
 
 @layer base {
@@ -203,6 +226,41 @@
   }
   50% {
     transform: scaleY(1);
+  }
+}
+
+/* Home: a host's command travelling to a device, and the crown changing heads. */
+@keyframes sync-drop {
+  from {
+    top: -0.3rem;
+    opacity: 1;
+  }
+  90% {
+    opacity: 1;
+  }
+  to {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+@keyframes crown-pass {
+  0%,
+  35% {
+    transform: translate(0, 0);
+  }
+  42% {
+    transform: translate(3.75rem, -0.75rem) rotate(12deg);
+  }
+  50%,
+  85% {
+    transform: translate(7.5rem, 0);
+  }
+  92% {
+    transform: translate(3.75rem, -0.75rem) rotate(-12deg);
+  }
+  100% {
+    transform: translate(0, 0);
   }
 }
 
