@@ -58,7 +58,7 @@ export function RoomCard({
           ) : (
             <>
               <p className="truncate font-semibold">No track yet</p>
-              <p className="truncate text-sm text-muted-foreground">Starts when you queue a YouTube link</p>
+              <p className="truncate text-sm text-muted-foreground">Starts when you queue a song</p>
               <p className="mt-1.5 text-xs text-subtle">Waiting for music</p>
             </>
           )}
