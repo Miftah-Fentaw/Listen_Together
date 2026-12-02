@@ -172,11 +172,20 @@ export function RoomPage() {
     })
   }, [exitReason, resolve])
 
+  // Left on purpose (here, from the player bar, or by ending the room): go back
+  // to Live. Looking the room up again would rejoin it with the saved invite.
+  const left = useRef(false)
+  useEffect(() => {
+    if (exitReason !== 'left') return
+    left.current = true
+    navigate('/explore', { replace: true })
+  }, [exitReason, navigate])
+
   // Safety net: if the session ended underneath us without an exit reason,
   // look the room up again instead of showing a skeleton forever.
   const hasSession = useRoomStore((s) => s.active != null)
   useEffect(() => {
-    if (phase.kind === 'room' && !hasSession && !exitReason) void resolve()
+    if (phase.kind === 'room' && !hasSession && !exitReason && !left.current) void resolve()
   }, [phase.kind, hasSession, exitReason, resolve])
 
   // Leaving the page after the room closed / we were removed: drop the session.
