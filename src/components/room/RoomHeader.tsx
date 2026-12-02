@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { ChevronDown, Link2, Loader2, LogOut, MoreHorizontal, Settings, Share2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { SyncPill, type SyncState } from '@/components/common/Pills'
-import { PageHeader } from '@/components/layout/PageHeader'
+import { Logo } from '@/components/layout/Logo'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -16,7 +16,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { leaveRoom } from '@/features/participants/api'
-import { getInvite, roomCode } from '@/features/rooms/invite-storage'
+import { roomCode, useInvite } from '@/features/rooms/invite-storage'
 import { errorMessage } from '@/lib/supabase/rpc'
 import { usePlayerRuntime } from '@/stores/player-runtime'
 import { selectIsHost, selectOnlineCount, useRoomStore } from '@/stores/room-store'
@@ -33,18 +33,16 @@ function useSyncState(): SyncState {
 }
 
 function useLeave() {
-  const navigate = useNavigate()
   const roomId = useRoomStore((s) => s.room!.id)
   const [leaving, setLeaving] = useState(false)
   const leave = async () => {
     setLeaving(true)
-    useRoomStore.getState().setExitReason('left')
+    useRoomStore.getState().setExitReason('left') // the room page goes back to Live
     try {
       await leaveRoom(roomId)
     } catch (err) {
       toast.error(errorMessage(err, 'Could not leave the room.'))
     }
-    navigate('/explore', { replace: true })
   }
   return { leaving, leave }
 }
@@ -95,52 +93,49 @@ export function RoomHeader({ welcome }: { welcome: boolean }) {
   const [shareOpen, setShareOpen] = useState(welcome)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [leaveOpen, setLeaveOpen] = useState(false)
-  const code = room.visibility === 'private' ? getInvite(room.slug) : roomCode(room.slug)
+  const invite = useInvite(room.slug)
+  const code = room.visibility === 'private' ? invite : roomCode(room.slug)
 
   return (
     <>
-      <PageHeader
-        crumbs={room.visibility === 'private' ? [{ label: 'Home', to: '/' }, { label: room.name }] : [{ label: 'Live rooms', to: '/explore' }, { label: room.name }]}
-        actions={
-          <>
-            <SyncPill state={sync} className="h-9 max-xl:hidden" />
-            <button
-              type="button"
-              onClick={() => setShareOpen(true)}
-              className="flex h-9 items-center rounded-full bg-white/[0.08] text-sm shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] transition-colors hover:bg-white/[0.12]"
-            >
-              {code && (
-                <span className="flex items-center gap-2 border-r border-white/10 pr-3.5 pl-4 max-xl:hidden">
-                  <span className="text-xs text-muted-foreground">Code</span>
-                  <span className="font-semibold tracking-wide">{code}</span>
-                </span>
-              )}
-              <span className="flex items-center gap-1.5 px-4 font-semibold">
-                <Link2 className="size-4" aria-hidden />
-                Share
-              </span>
-            </button>
-            {isHost && (
-              <button
-                type="button"
-                onClick={() => setSettingsOpen(true)}
-                className="flex size-9 items-center justify-center rounded-full bg-white/[0.08] text-foreground/85 transition-colors hover:bg-white/[0.12] hover:text-foreground"
-                aria-label="Room settings"
-              >
-                <Settings className="size-4.5" />
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setLeaveOpen(true)}
-              className="flex h-9 items-center gap-2 rounded-full border border-error/40 px-4 text-sm font-semibold text-error transition-colors hover:bg-error/10"
-            >
-              <LogOut className="size-4" aria-hidden />
-              Leave
-            </button>
-          </>
-        }
-      />
+      <header className="flex min-h-14 items-center gap-2">
+        <Logo className="mr-auto" />
+        <SyncPill state={sync} className="h-9 max-xl:hidden" />
+        <button
+          type="button"
+          onClick={() => setShareOpen(true)}
+          className="flex h-9 items-center rounded-full bg-white/[0.08] text-sm shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] transition-colors hover:bg-white/[0.12]"
+        >
+          {code && (
+            <span className="flex items-center gap-2 border-r border-white/10 pr-3.5 pl-4 max-xl:hidden">
+              <span className="text-xs text-muted-foreground">Code</span>
+              <span className="font-semibold tracking-wide">{code}</span>
+            </span>
+          )}
+          <span className="flex items-center gap-1.5 px-4 font-semibold">
+            <Link2 className="size-4" aria-hidden />
+            Share
+          </span>
+        </button>
+        {isHost && (
+          <button
+            type="button"
+            onClick={() => setSettingsOpen(true)}
+            className="flex size-9 items-center justify-center rounded-full bg-white/[0.08] text-foreground/85 transition-colors hover:bg-white/[0.12] hover:text-foreground"
+            aria-label="Room settings"
+          >
+            <Settings className="size-4.5" />
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => setLeaveOpen(true)}
+          className="flex h-9 items-center gap-2 rounded-full border border-error/40 px-4 text-sm font-semibold text-error transition-colors hover:bg-error/10"
+        >
+          <LogOut className="size-4" aria-hidden />
+          Leave
+        </button>
+      </header>
       <ShareDialog open={shareOpen} onOpenChange={setShareOpen} welcome={welcome} />
       {isHost && <SettingsSheet open={settingsOpen} onOpenChange={setSettingsOpen} />}
       <LeaveDialog open={leaveOpen} onOpenChange={setLeaveOpen} />
