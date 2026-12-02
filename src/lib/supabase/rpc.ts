@@ -22,6 +22,9 @@ export class ApiError extends Error {
   }
 }
 
+const DEV = import.meta.env.DEV
+export const SEARCH_UNAVAILABLE = 'Search isn’t available yet. You can still paste a YouTube link.'
+
 const MESSAGES: Record<string, string> = {
   not_authenticated: 'Your session expired. Refresh the page and try again.',
   room_not_found: 'This room does not exist or has closed.',
@@ -51,6 +54,15 @@ const MESSAGES: Record<string, string> = {
   embed_disabled: 'The owner of this video doesn’t allow it to be played on other sites.',
   video_unavailable: 'This video is private, removed or doesn’t exist.',
   youtube_error: 'YouTube didn’t respond. Try again in a moment.',
+  invalid_search: 'Search with 2 to 100 letters.',
+  search_not_set_up: DEV
+    ? 'Search needs a YouTube API key. See “YouTube search” in the README. Pasting links works without it.'
+    : SEARCH_UNAVAILABLE,
+  search_key_rejected: DEV
+    ? 'YouTube refused the API key. Check that the key is right, that “YouTube Data API v3” is turned on, and that the key isn’t limited to certain websites.'
+    : SEARCH_UNAVAILABLE,
+  search_quota: 'Search has reached YouTube’s limit for today. It resets at midnight Pacific time. You can still paste a link.',
+  search_limit: 'You’ve searched a lot today. New searches work again tomorrow. You can still paste a link.',
   invite_required: 'Private rooms need an invitation code.',
   not_private: 'This room is public, so it has no invitation code.',
   rate_limited: 'You’re doing that too often. Wait a moment and try again.',
