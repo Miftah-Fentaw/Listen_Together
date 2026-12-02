@@ -6,12 +6,19 @@ import { PAGE, PANEL } from '@/components/layout/page'
 import { Button } from '@/components/ui/button'
 import { fetchRoomBySlug } from '@/features/rooms/api'
 import { getInvite, inviteLink } from '@/features/rooms/invite-storage'
+import { usePageSeo } from '@/hooks/usePageSeo'
 import { capacityLabel } from '@/lib/constants'
 import type { Room } from '@/types/domain'
 
 /** Shown right after creating a private room: the code and link to share. */
 export function RoomReadyPage() {
   const { slug = '' } = useParams()
+  usePageSeo({
+    title: 'Private Room Ready',
+    description: 'Share your private VibeShare room invite code, link, or QR code with friends.',
+    path: `/r/${slug}/ready`,
+    noindex: true,
+  })
   const navigate = useNavigate()
   const [code] = useState(() => getInvite(slug))
   const [room, setRoom] = useState<Room | null>(null)
