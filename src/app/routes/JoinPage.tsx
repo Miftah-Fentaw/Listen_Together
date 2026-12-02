@@ -5,7 +5,6 @@ import { CodeInput } from '@/components/common/CodeInput'
 import { NicknameInput } from '@/components/common/NicknameInput'
 import { nicknameSuggestions } from '@/components/join/nickname-suggestions'
 import { PAGE, PANEL } from '@/components/layout/page'
-import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
 import { normalizeNickname, validateNickname } from '@/features/authentication/nickname'
 import { joinRoom, validateInvitation } from '@/features/rooms/api'
@@ -94,8 +93,7 @@ export function JoinPage() {
   }
 
   return (
-    <div className={`${PAGE} pt-2 lg:pt-4`}>
-      <PageHeader crumbs={[{ label: 'Home', to: '/' }, { label: 'Join with code' }]} className="max-lg:hidden" />
+    <div className={`${PAGE} pt-2 lg:pt-8`}>
       <div className="flex flex-col items-center">
       <h1 className="mt-6 text-center text-3xl font-bold tracking-tight sm:text-[2.5rem]">Join a room</h1>
       <p className="mt-3 max-w-xl text-center text-muted-foreground">
