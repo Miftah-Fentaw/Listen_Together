@@ -104,6 +104,7 @@ export interface RealtimeEvents {
   queue: { room_id: string; op: string }
   message: MessageRow
   room_closed: { reason: 'closed_by_host' | 'inactive' }
+  invite_reset: { room_id: string }
 }
 
 export const ROOM_COLUMNS =
