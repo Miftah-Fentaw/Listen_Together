@@ -1,13 +1,11 @@
 import { Link } from 'react-router'
 import { Disc3 } from 'lucide-react'
 import { PAGE } from '@/components/layout/page'
-import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
 
 export function NotFoundPage() {
   return (
-    <div className={`${PAGE} pt-2 lg:pt-4`}>
-      <PageHeader crumbs={[{ label: 'Home', to: '/' }, { label: 'Not found' }]} className="max-lg:hidden" />
+    <div className={`${PAGE} pt-2 lg:pt-8`}>
       <div className="flex flex-col items-center py-20 text-center">
         <span className="flex size-20 items-center justify-center rounded-full bg-white/10">
           <Disc3 className="size-9 animate-[spin_6s_linear_infinite]" aria-hidden />
