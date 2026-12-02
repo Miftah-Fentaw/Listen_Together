@@ -4,6 +4,7 @@ import { MessageCircle, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { NowPlayingBar, NowPlayingBarCompact } from '@/features/session/NowPlayingBar'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { BRAND_NAME, LICENSE_URL, REPO_URL } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 import { useRoomStore } from '@/stores/room-store'
 import { useShellStore } from '@/stores/shell-store'
@@ -31,7 +32,13 @@ function MobileHeader() {
 function SiteFooter() {
   return (
     <footer className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 px-5 pt-10 pb-6 text-xs text-subtle sm:px-8">
-      <span>Playback powered by the YouTube IFrame Player. No accounts, ever.</span>
+      <span>{BRAND_NAME} — Listen Together. Playback powered by the YouTube IFrame Player. No accounts, ever.</span>
+      <a href={REPO_URL} target="_blank" rel="noreferrer" className="hover:text-foreground">
+        Open Source
+      </a>
+      <a href={LICENSE_URL} target="_blank" rel="noreferrer" className="hover:text-foreground">
+        MIT License
+      </a>
       <a href="https://www.youtube.com/t/terms" target="_blank" rel="noreferrer" className="hover:text-foreground">
         YouTube Terms
       </a>
