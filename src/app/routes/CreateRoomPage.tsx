@@ -1,12 +1,11 @@
 import { useId, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useNavigate, useSearchParams } from 'react-router'
 import { ArrowRight, Clock3, Crown, DoorOpen, Globe, Link2, ListMusic, Loader2, Lock, ShieldCheck } from 'lucide-react'
 import { toast } from 'sonner'
 import { ChoiceChip, Stepper } from '@/components/common/Controls'
 import { NicknameInput } from '@/components/common/NicknameInput'
 import { FieldLabel } from '@/components/common/Pills'
 import { PAGE } from '@/components/layout/page'
-import { PageHeader } from '@/components/layout/PageHeader'
 import { RoomCard } from '@/components/rooms/RoomCard'
 import { Button } from '@/components/ui/button'
 import { normalizeNickname, validateNickname } from '@/features/authentication/nickname'
@@ -24,6 +23,7 @@ import {
 import { isSupabaseConfigured } from '@/lib/supabase/client'
 import { errorMessage } from '@/lib/supabase/rpc'
 import { cn } from '@/lib/utils'
+import { findVibe } from '@/lib/vibes'
 import { useIdentityStore } from '@/stores/identity-store'
 import { useSessionStore } from '@/stores/session-store'
 import type { RoomVisibility } from '@/types/domain'
@@ -36,7 +36,7 @@ const VISIBILITY = [
 const NEXT_STEPS = [
   { icon: DoorOpen, title: 'You are taken straight into the room', body: 'As the creator, you start as the host.' },
   { icon: Link2, title: 'Share the room link', body: 'Public rooms also show up on Explore.' },
-  { icon: ListMusic, title: 'Queue the first track', body: 'Paste any YouTube link to start the music.' },
+  { icon: ListMusic, title: 'Queue the first track', body: 'Search YouTube, or paste a link, to start the music.' },
   { icon: Clock3, title: 'Rooms tidy themselves up', body: 'Empty rooms close after a short grace period.' },
 ]
 
@@ -50,15 +50,18 @@ function Counter({ value, max }: { value: number; max: number }) {
 
 export function CreateRoomPage() {
   const navigate = useNavigate()
+  // Home's ready-made rooms link here with ?vibe=…
+  const [params] = useSearchParams()
+  const [vibe] = useState(() => findVibe(params.get('vibe')))
   const ids = { name: useId(), description: useId() }
   const savedNickname = useIdentityStore((s) => s.nickname)
   const suggestion = useIdentityStore((s) => s.suggestion)
   const setNickname = useIdentityStore((s) => s.setNickname)
   const userId = useSessionStore((s) => s.userId)
 
-  const [name, setName] = useState('')
-  const [description, setDescription] = useState('')
-  const [genre, setGenre] = useState<string | null>(null)
+  const [name, setName] = useState(vibe?.name ?? '')
+  const [description, setDescription] = useState(vibe?.line ?? '')
+  const [genre, setGenre] = useState<string | null>(vibe?.genre ?? null)
   const [visibility, setVisibility] = useState<RoomVisibility>('public')
   const [capacity, setCapacity] = useState(DEFAULT_CAPACITY)
   const [nickname, setNicknameInput] = useState(savedNickname ?? '')
@@ -100,12 +103,11 @@ export function CreateRoomPage() {
   }
 
   return (
-    <div className={`${PAGE} pt-2 lg:pt-4 2xl:max-w-[76rem]`}>
-      <PageHeader crumbs={[{ label: 'Home', to: '/' }, { label: 'Create room' }]} className="max-lg:hidden" />
-      <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-[2.5rem] lg:mt-3">Create a room</h1>
+    <div className={`${PAGE} pt-2 lg:pt-8 2xl:max-w-[76rem]`}>
+      <h1 className="mt-4 text-3xl font-bold tracking-tight sm:text-[2.5rem] lg:mt-0">Create a room</h1>
       <p className="mt-2 text-muted-foreground">Takes about ten seconds. No account needed.</p>
 
-      <div className="mt-7 grid gap-6 2xl:grid-cols-[minmax(0,1fr)_21rem]">
+      <div className="mt-7 grid grid-cols-1 gap-6 2xl:grid-cols-[minmax(0,1fr)_21rem]">
         <form onSubmit={onSubmit} noValidate className="flex flex-col gap-8 rounded-[1.75rem] bg-white/[0.045] p-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)] sm:p-8">
           <div className="flex flex-col gap-2.5">
             <div className="flex items-center justify-between">
@@ -256,7 +258,7 @@ export function CreateRoomPage() {
           {!isSupabaseConfigured && <p className="-mt-4 text-right text-xs text-muted-foreground">Connect Supabase to create rooms.</p>}
         </form>
 
-        <aside className="grid gap-4 md:grid-cols-2 2xl:flex 2xl:flex-col">
+        <aside className="grid grid-cols-1 gap-4 md:grid-cols-2 2xl:flex 2xl:flex-col">
           <div className="md:col-span-2 2xl:col-span-1">
             <div className="mb-3 flex items-center justify-between">
               <FieldLabel>Live preview</FieldLabel>
