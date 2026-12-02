@@ -1,26 +1,18 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
-import {
-  BadgeCheck,
-  Compass,
-  Globe,
-  Headphones,
-  Link2,
-  ListMusic,
-  Lock,
-  MessageCircle,
-  Play,
-  Plus,
-  Radio,
-  Ticket,
-  UserRound,
-  type LucideIcon,
-} from 'lucide-react'
-import { SectionHeader } from '@/components/common/Pills'
+import { BadgeCheck, Compass, Headphones, Play, Plus, Ticket } from 'lucide-react'
 import { EmptyState, ErrorState } from '@/components/common/StateViews'
+import { HowItWorks, LastCall, Questions } from '@/components/home/Closing'
+import { GenreWall } from '@/components/home/GenreWall'
+import { HomeSection } from '@/components/home/HomeSection'
+import { InsideRoom } from '@/components/home/InsideRoom'
+import { NameRoller } from '@/components/home/NameRoller'
+import { SyncDemo } from '@/components/home/SyncDemo'
+import { VibeShelf } from '@/components/home/VibeShelf'
+import { WorldClocks } from '@/components/home/WorldClocks'
+import { InviteCodeCard } from '@/components/join/InviteCodeCard'
 import { JoinRoomDialog, type JoinTarget } from '@/components/join/JoinRoomDialog'
 import { PAGE } from '@/components/layout/page'
-import { PageHeader } from '@/components/layout/PageHeader'
 import { joinTarget } from '@/components/rooms/join-target'
 import { RoomList, RoomListSkeleton } from '@/components/rooms/RoomList'
 import { Button } from '@/components/ui/button'
@@ -78,8 +70,10 @@ function Hero({ top, people }: { top: PublicRoomSummary | undefined; people: num
           Listen Together
         </h1>
         <p className="flex items-center gap-2 text-sm text-foreground/80">
-          <Headphones className="size-4" aria-hidden />
-          {people > 0 ? `${people.toLocaleString()} ${people === 1 ? 'person' : 'people'} listening right now` : 'Same song, same second, wherever you are'}
+          <Headphones className="size-4 shrink-0" aria-hidden />
+          <span className="text-balance">
+            {people > 0 ? `${people.toLocaleString()} ${people === 1 ? 'person' : 'people'} listening right now` : 'Same song, same second, wherever you are'}
+          </span>
         </p>
         <div className="flex flex-wrap items-center gap-3 pt-1">
           <Button asChild variant="brand" size="xl" className="h-11 pr-6 pl-2">
@@ -141,85 +135,43 @@ function PopularRooms({ onJoin }: { onJoin: (t: JoinTarget) => void }) {
   }
 
   return (
-    <section aria-labelledby="popular" className="mt-9">
-      <SectionHeader
-        title={<span id="popular">Popular rooms</span>}
-        action={
-          <Link to="/explore" className="font-medium hover:text-foreground">
-            See all
-          </Link>
-        }
-      />
+    <HomeSection
+      title="Live right now"
+      action={
+        <Link to="/explore" className="font-medium hover:text-foreground">
+          See all
+        </Link>
+      }
+    >
       {content}
-    </section>
-  )
-}
-
-const STEPS: { icon: LucideIcon; title: string; body: string }[] = [
-  { icon: Plus, title: 'Start a room', body: 'Name it, pick public or private. It’s ready in seconds.' },
-  { icon: Link2, title: 'Send the link', body: 'Friends join with the link or an 8-character code and just a nickname.' },
-  { icon: Play, title: 'Press play', body: 'Queue YouTube tracks. Everyone hears the same second, wherever they are.' },
-]
-
-const FEATURES: { icon: LucideIcon; title: string; body: string }[] = [
-  { icon: Radio, title: 'In sync', body: 'The host drives playback; every listener quietly corrects drift.' },
-  { icon: ListMusic, title: 'Shared queue', body: 'Anyone the host allows can add, reorder and skip.' },
-  { icon: MessageCircle, title: 'Live chat', body: 'Talk about the track without leaving the room.' },
-  { icon: Lock, title: 'Private rooms', body: 'Invite-only rooms never show up in search.' },
-  { icon: Globe, title: 'Any browser', body: 'Desktop or phone. Nothing to install.' },
-  { icon: UserRound, title: 'No accounts', body: 'A nickname is all it takes. Rooms vanish when everyone leaves.' },
-]
-
-function HowItWorks() {
-  return (
-    <section id="how-it-works" className="mt-12 scroll-mt-6" aria-labelledby="how">
-      <SectionHeader title={<span id="how">How it works</span>} />
-      <ol className="grid gap-3 md:grid-cols-3">
-        {STEPS.map(({ icon: Icon, title, body }, i) => (
-          <li key={title} className="flex flex-col gap-4 rounded-[1.5rem] bg-white/[0.05] p-5 shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]">
-            <div className="flex items-center justify-between">
-              <span className="flex size-11 items-center justify-center rounded-full bg-white/10">
-                <Icon className="size-5" aria-hidden />
-              </span>
-              <span className="text-sm font-semibold text-subtle tabular-nums">0{i + 1}</span>
-            </div>
-            <div>
-              <h3 className="font-semibold">{title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{body}</p>
-            </div>
-          </li>
-        ))}
-      </ol>
-
-      <ul className="mt-3 grid gap-x-3 gap-y-1 rounded-[1.5rem] bg-white/[0.03] p-2 sm:grid-cols-2 lg:grid-cols-3">
-        {FEATURES.map(({ icon: Icon, title, body }) => (
-          <li key={title} className="flex items-start gap-3 rounded-2xl p-3">
-            <Icon className="mt-0.5 size-4.5 shrink-0 text-brand" aria-hidden />
-            <p className="text-sm">
-              <span className="font-semibold">{title}.</span> <span className="text-muted-foreground">{body}</span>
-            </p>
-          </li>
-        ))}
-      </ul>
-    </section>
+    </HomeSection>
   )
 }
 
 export function LandingPage() {
   const [target, setTarget] = useState<JoinTarget | null>(null)
-  // The hero shows the busiest room's artwork and the live headcount.
-  const { rooms } = usePublicRooms({ limit: 12, activeOnly: true, refreshMs: 30_000 })
+  // The hero shows the busiest room's artwork and the live headcount; the genre
+  // wall counts live rooms per genre.
+  const { rooms } = usePublicRooms({ limit: 48, activeOnly: true, refreshMs: 30_000 })
   const people = rooms?.reduce((sum, r) => sum + r.listenerCount, 0) ?? 0
   const top = rooms?.find((r) => r.currentThumbnailUrl)
 
   return (
-    <div className={`${PAGE} pt-2 lg:pt-4`}>
-      <PageHeader crumbs={[{ label: 'Home', to: '/' }, { label: 'Discover' }]} className="max-lg:hidden" />
-      <div className="mt-3 lg:mt-2">
-        <Hero top={top} people={people} />
-      </div>
+    <div className={`${PAGE} pt-4 lg:pt-6`}>
+      <Hero top={top} people={people} />
+      <VibeShelf />
       <PopularRooms onJoin={setTarget} />
+      <SyncDemo />
+      <GenreWall rooms={rooms} />
+      <InsideRoom />
+      <WorldClocks />
       <HowItWorks />
+      <NameRoller />
+      <div className="mt-16 sm:mt-20">
+        <InviteCodeCard onValid={setTarget} />
+      </div>
+      <Questions />
+      <LastCall />
       <JoinRoomDialog target={target} open={target !== null} onOpenChange={(o) => !o && setTarget(null)} />
     </div>
   )
