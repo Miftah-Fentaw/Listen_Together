@@ -2,7 +2,7 @@
 
 Real-time social music listening in the browser. Create a public or private room, share a link, and listen to YouTube tracks in sync with friends, with a shared queue, live chat and presence. **No accounts and no registration.** Visitors pick a nickname and get an anonymous Supabase session.
 
-The UI is a frosted-glass music app: one translucent warm-grey window over a soft blurred backdrop, with a sidebar (search, menu, your rooms), a main panel with a breadcrumb, a near-black hero card and numbered track-style lists, a right-hand column ("Now playing", "Live now", or the room's chat) and a floating player bar. White type, mint-green `#5BD48A` for play / join actions, Inter type. Theme tokens live in `src/styles/globals.css`.
+The UI is a frosted-glass music app: one translucent warm-grey window that fills the screen edge to edge, with a main panel (a near-black hero card and numbered track-style lists), a right-hand column on wide screens ("Now playing", "Live now", or the room's chat), a floating player bar, and a full-width bottom navigation bar on every screen size: five big labelled icons with Home in the middle, where the current page is larger and white and the others are grey. White type, mint-green `#5BD48A` for play / join actions, Inter type. Theme tokens live in `src/styles/globals.css`.
 
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, shadcn/ui (Radix), Lucide, Zustand, React Router, dnd-kit
 - **Backend:** Supabase **free plan**, with no Edge Functions or other server code to deploy: Postgres (RLS + RPC functions), Realtime Broadcast/Presence with Realtime Authorization, Anonymous Auth, and the Vault, `http` and `pg_cron` extensions
@@ -46,11 +46,19 @@ The migrations also:
 
 If the cron migration reports that pg_cron is unavailable, enable it under Database → Extensions and run that file again.
 
-**Optional:** track durations (“7 tracks · 26 min left”) and exact embeddable checks need a YouTube Data API key (Google’s free quota is plenty). Store it in the Vault from the SQL editor:
+### YouTube search
+
+Searching for songs inside a room needs a free YouTube Data API key. Without one, people can still paste links. The key also adds track durations (“7 tracks · 26 min left”).
+
+1. In the [Google Cloud console](https://console.cloud.google.com/apis/library/youtube.googleapis.com), create a project and enable **YouTube Data API v3**.
+2. Under Credentials, create an **API key**. Restrict it to *YouTube Data API v3*, but leave “Application restrictions” on *None*: the requests come from your database, not from a website.
+3. Store it in the Vault from the Supabase SQL editor. It never reaches the browser.
 
 ```sql
 select vault.create_secret('<your-youtube-api-key>', 'youtube_api_key');
 ```
+
+YouTube allows **100 searches a day per Google project**, shared by all your rooms, and the count resets at midnight Pacific time. To make that last, the app searches only when someone submits, reuses results for a week, and gives each person at most 25 new searches a day. You can ask Google for more through its quota form.
 
 ### Environment variables
 
@@ -102,10 +110,11 @@ Browser (anonymous session)                       Supabase
 
 | URL | Screen |
 | --- | --- |
-| `/` | Landing |
+| `/` | Home: ready-made rooms, live rooms, a sync demo you can host, genres, a tour of the room, world clocks, nickname roller, invite code, FAQ |
 | `/explore` | Explore (search, genres, sort, invite-code card) |
-| `/create` | Create a room (live Explore preview) |
+| `/create` | Create a room (live Explore preview). `?vibe=…` fills it in from `src/lib/vibes.ts` |
 | `/r/:slug/ready` | “Your private room is ready” (code, link, share, QR) |
+| `/rooms` | My rooms (the room you're in, rooms visited in the last day, your nickname) |
 | `/join`, `/j/:code` | Join with an invite code or link |
 | `/r/:slug` | Listening room |
 
@@ -113,7 +122,7 @@ Every room has a **room code** like `LOFI-7K2Q` (four letters from the name plus
 
 ### Player bar and video
 
-The session (realtime channel, heartbeat, YouTube player) lives at the app root, so music keeps playing when you leave the room page. While you're in a room, a floating player bar at the bottom of the window shows the track, the transport controls (for the host, or anyone the host allows) and your own volume; tap it to return, × to leave.
+The session (realtime channel, heartbeat, YouTube player) lives at the app root, so music keeps playing when you leave the room page. While you're in a room, a floating player bar just above the bottom navigation shows the track, the transport controls (for the host, or anyone the host allows) and your own volume; tap it to return, × to leave.
 
 The video is a single DOM node, positioned over whichever video area is on screen: the room's hero card, or the "Now playing" column on wide screens elsewhere in the app. Without one (narrower windows, phones) it floats just above the player bar.
 
@@ -179,7 +188,7 @@ supabase/
 
 These checks need a configured Supabase project and **separate browser sessions** (different browsers, or a normal window plus a private window). Each gets its own anonymous identity.
 
-1. Create a public room in browser A and add a YouTube link. It should start playing.
+1. Create a public room in browser A, search for a song and choose **Add to queue**. It should start playing. Search again and choose **Play now**: it should switch, with the rest of the queue still up next.
 2. Open the room link in browser B and join. B should start at A's position; tap "Tap to listen" if the browser blocks autoplay.
 3. In A, pause, seek, skip and reorder the queue. B should follow within a moment, with the B controls disabled.
 4. Chat from both. Messages appear instantly, and the 7th message within 10 s is rejected.
@@ -190,6 +199,6 @@ These checks need a configured Supabase project and **separate browser sessions*
 
 ## Known limitations
 
-- Track search needs the YouTube Data API, so v1 accepts pasted links only. oEmbed provides the title, channel and thumbnail without a key. Durations need the optional `youtube_api_key` Vault secret.
+- Search is limited to 100 new searches a day for the whole app (YouTube’s quota) and needs the `youtube_api_key` Vault secret. Pasted links have no such limit and need no key: oEmbed provides the title, channel and thumbnail, but not the duration.
 - A removed listener stops receiving events when their client honours the removal, or at their next channel re-authorisation. A modified client could keep listening to broadcasts until then.
 - Anonymous users can create new identities by clearing storage. Rate limits apply per IP as well as per identity. Enable CAPTCHA for anonymous sign-ins in production.
