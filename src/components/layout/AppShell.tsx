@@ -1,43 +1,29 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
-import { Menu, MessageCircle, Search } from 'lucide-react'
+import { MessageCircle, Search } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { NowPlayingBar, NowPlayingBarCompact } from '@/features/session/NowPlayingBar'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
 import { cn } from '@/lib/utils'
 import { useRoomStore } from '@/stores/room-store'
 import { useShellStore } from '@/stores/shell-store'
 import { BackendNotice } from './BackendNotice'
+import { BottomNav } from './BottomNav'
 import { Logo } from './Logo'
 import { LiveNowPanel, NowPlayingPanel } from './RightPanel'
-import { SidebarContent } from './Sidebar'
 
 const ROOM_PATH = /^\/r\/[^/]+\/?$/
 
+/** Phones and tablets: the logo and a search shortcut (the bottom nav does the rest). */
 function MobileHeader() {
-  const [open, setOpen] = useState(false)
   return (
     <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-white/[0.06] px-4 lg:hidden">
       <Logo />
-      <div className="flex items-center gap-1">
-        <Button asChild variant="ghost" size="icon-lg" className="rounded-full" aria-label="Search rooms">
-          <Link to="/explore">
-            <Search className="size-5" />
-          </Link>
-        </Button>
-        <Sheet open={open} onOpenChange={setOpen}>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon-lg" className="rounded-full" aria-label="Open menu">
-              <Menu className="size-5" />
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="left" className="glass w-[82vw] max-w-[18rem] border-white/10 bg-transparent p-0">
-            <SheetTitle className="sr-only">Menu</SheetTitle>
-            <SidebarContent variant="full" onNavigate={() => setOpen(false)} />
-          </SheetContent>
-        </Sheet>
-      </div>
+      <Button asChild variant="ghost" size="icon-lg" className="rounded-full" aria-label="Search rooms">
+        <Link to="/explore">
+          <Search className="size-5" />
+        </Link>
+      </Button>
     </header>
   )
 }
@@ -109,12 +95,9 @@ export function AppShell() {
   }, [pathname, hash])
 
   return (
-    <div className="flex h-dvh lg:p-3 xl:p-4">
-      <div className="glass relative flex min-h-0 flex-1 overflow-hidden border-white/10 lg:rounded-[2rem] lg:border">
-        <aside className="hidden w-[4.75rem] shrink-0 border-r border-white/[0.06] bg-white/[0.035] lg:block xl:w-60">
-          <SidebarContent />
-        </aside>
-
+    // The window fills the whole screen; navigation runs along the bottom.
+    <div className="glass relative flex h-dvh flex-col overflow-hidden">
+      <div className="flex min-h-0 flex-1">
         <div className="flex min-w-0 flex-1 flex-col">
           {!onRoomPage && <MobileHeader />}
           <main
@@ -127,7 +110,7 @@ export function AppShell() {
             {!onRoomPage && <SiteFooter />}
           </main>
           {showBar && (
-            <div className="shrink-0 px-2 pt-1 pb-[max(0.5rem,env(safe-area-inset-bottom))] lg:px-5 lg:pb-4">
+            <div className="shrink-0 px-2 pt-1 lg:px-5">
               <div className="mx-auto max-w-[56rem]">{desktop ? <NowPlayingBar /> : <NowPlayingBarCompact />}</div>
             </div>
           )}
@@ -135,6 +118,8 @@ export function AppShell() {
 
         <RightColumn onRoomPage={onRoomPage} />
       </div>
+
+      <BottomNav />
     </div>
   )
 }
