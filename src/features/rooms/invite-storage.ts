@@ -1,6 +1,9 @@
 // Private-room invitation codes are only stored hashed on the server, so the
 // browser keeps the plain code it used (or received) to show it in the share
-// dialog and to rejoin after its membership expires.
+// dialog and to rejoin after its membership expires. useInvite() keeps every
+// place that shows a code up to date when it is reset.
+
+import { useSyncExternalStore } from 'react'
 
 const KEY = 'lt.invites'
 
@@ -9,7 +12,12 @@ interface StoredInvite {
   savedAt: number
 }
 
+/** Used instead of localStorage when that isn't available (private mode). */
+let memory: Record<string, StoredInvite> | null = null
+const listeners = new Set<() => void>()
+
 function readAll(): Record<string, StoredInvite> {
+  if (memory) return { ...memory }
   try {
     return JSON.parse(localStorage.getItem(KEY) ?? '{}') as Record<string, StoredInvite>
   } catch {
@@ -20,8 +28,19 @@ function readAll(): Record<string, StoredInvite> {
 function writeAll(all: Record<string, StoredInvite>) {
   try {
     localStorage.setItem(KEY, JSON.stringify(all))
+    memory = null
   } catch {
-    /* storage may be unavailable (private mode); sharing still works for this page view */
+    memory = all
+  }
+  listeners.forEach((notify) => notify())
+}
+
+function subscribe(notify: () => void) {
+  listeners.add(notify)
+  window.addEventListener('storage', notify) // changed in another tab
+  return () => {
+    listeners.delete(notify)
+    window.removeEventListener('storage', notify)
   }
 }
 
@@ -41,8 +60,14 @@ export function getInvite(slug: string): string | null {
   return readAll()[slug]?.code ?? null
 }
 
+/** The saved code for a room, live. */
+export function useInvite(slug: string): string | null {
+  return useSyncExternalStore(subscribe, () => getInvite(slug))
+}
+
 export function forgetInvite(slug: string): void {
   const all = readAll()
+  if (!all[slug]) return
   delete all[slug]
   writeAll(all)
 }
