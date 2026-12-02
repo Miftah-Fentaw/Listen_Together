@@ -1,5 +1,9 @@
 export const APP_NAME = 'Listen Together'
+export const BRAND_NAME = 'VibeShare'
 export const APP_TAGLINE = 'Music is better together.'
+export const SITE_URL = 'https://vibestogether.vercel.app'
+export const REPO_URL = 'https://github.com/Miftah-Fentaw/Listen_Together'
+export const LICENSE_URL = 'https://github.com/Miftah-Fentaw/Listen_Together/blob/main/LICENSE'
 
 export const CAPACITY_PRESETS = [10, 25, 50] as const
 /** "No limit" in the UI; the backend still caps rooms at this size. */
