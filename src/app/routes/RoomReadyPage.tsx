@@ -3,7 +3,6 @@ import { Navigate, useNavigate, useParams } from 'react-router'
 import { ArrowRight, Check, Lock, ShieldCheck } from 'lucide-react'
 import { InviteShare } from '@/components/share/InviteShare'
 import { PAGE, PANEL } from '@/components/layout/page'
-import { PageHeader } from '@/components/layout/PageHeader'
 import { Button } from '@/components/ui/button'
 import { fetchRoomBySlug } from '@/features/rooms/api'
 import { getInvite, inviteLink } from '@/features/rooms/invite-storage'
@@ -26,8 +25,7 @@ export function RoomReadyPage() {
   if (!code) return <Navigate to={`/r/${slug}`} replace />
 
   return (
-    <div className={`${PAGE} pt-2 lg:pt-4`}>
-      <PageHeader crumbs={[{ label: 'Home', to: '/' }, { label: 'Create room', to: '/create' }, { label: room?.name ?? 'Room ready' }]} className="max-lg:hidden" />
+    <div className={`${PAGE} pt-2 lg:pt-8`}>
       <div className="mx-auto flex w-full max-w-[40rem] flex-col items-center pt-6 text-center">
         <span className="flex size-16 items-center justify-center rounded-full bg-brand text-brand-foreground shadow-[0_0_40px_-6px_rgb(91_212_138/0.6)]">
           <Check className="size-7" strokeWidth={2.75} aria-hidden />
