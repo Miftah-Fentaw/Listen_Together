@@ -4,6 +4,7 @@ import { MessageCircle, Users } from 'lucide-react'
 import { Segmented } from '@/components/common/Controls'
 import { PAGE } from '@/components/layout/page'
 import { useMediaQuery } from '@/hooks/useMediaQuery'
+import { cn } from '@/lib/utils'
 import { selectOnlineCount, useRoomStore } from '@/stores/room-store'
 import { useShellStore } from '@/stores/shell-store'
 import { ChatView } from './ChatView'
@@ -126,34 +127,38 @@ export function RoomScreen({ welcome }: { welcome: boolean }) {
     <div className="flex h-full flex-col overflow-hidden">
       <MobileRoomHeader welcome={welcome} />
       <ConnectionBanner />
-      <div className="px-4 pt-3">
-        <PlayerCard compact={tab !== 'queue'} mobile onAddTrack={focusAdd} />
-      </div>
-      <div className="px-4 pt-4">
-        <Segmented
-          label="Room panels"
-          value={tab}
-          onChange={setTab}
-          size="sm"
-          options={[
-            { value: 'queue', label: 'Queue' },
-            {
-              value: 'chat',
-              label: (
-                <>
-                  Chat
-                  <Badge n={unread} />
-                </>
-              ),
-            },
-            { value: 'people', label: 'People' },
-          ]}
-        />
-      </div>
-      <div className="flex min-h-0 flex-1 flex-col px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        {tab === 'queue' && <QueueCard ref={queueRef} className="flex-1" />}
-        {tab === 'chat' && <ChatView active />}
-        {tab === 'people' && <PeopleView />}
+      {/* Player and queue scroll together, so the add box is always reachable.
+          Chat and people fill what's left and scroll on their own. */}
+      <div data-player-clip className="scroll-thin flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <div className="shrink-0 px-4 pt-3">
+          <PlayerCard compact={tab !== 'queue'} mobile onAddTrack={focusAdd} />
+        </div>
+        <div className="shrink-0 px-4 pt-4">
+          <Segmented
+            label="Room panels"
+            value={tab}
+            onChange={setTab}
+            size="sm"
+            options={[
+              { value: 'queue', label: 'Queue' },
+              {
+                value: 'chat',
+                label: (
+                  <>
+                    Chat
+                    <Badge n={unread} />
+                  </>
+                ),
+              },
+              { value: 'people', label: 'People' },
+            ]}
+          />
+        </div>
+        <div className={cn('flex flex-col px-4 pt-3 pb-1', tab === 'queue' ? 'shrink-0 grow' : 'min-h-44 flex-1')}>
+          {tab === 'queue' && <QueueCard ref={queueRef} className="shrink-0 grow" />}
+          {tab === 'chat' && <ChatView active />}
+          {tab === 'people' && <PeopleView />}
+        </div>
       </div>
     </div>
   )
