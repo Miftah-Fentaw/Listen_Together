@@ -2,8 +2,15 @@ import { Link } from 'react-router'
 import { Disc3 } from 'lucide-react'
 import { PAGE } from '@/components/layout/page'
 import { Button } from '@/components/ui/button'
+import { usePageSeo } from '@/hooks/usePageSeo'
 
 export function NotFoundPage() {
+  usePageSeo({
+    title: 'Page Not Found',
+    description: 'The requested VibeShare page could not be found.',
+    path: '/404',
+    noindex: true,
+  })
   return (
     <div className={`${PAGE} pt-2 lg:pt-8`}>
       <div className="flex flex-col items-center py-20 text-center">
