@@ -3,16 +3,77 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="canonical" href="https://vibestogether.vercel.app/" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#2c2b25" />
     <meta name="color-scheme" content="dark" />
-    <meta name="description" content="Create a room, invite your friends, and listen to music together in real time. No account required." />
-    <meta property="og:title" content="Listen Together" />
-    <meta property="og:description" content="Music is better together. Create a room and listen in sync with friends — no sign-up." />
+    <meta name="application-name" content="VibeShare — Listen Together" />
+    <meta name="apple-mobile-web-app-title" content="VibeShare" />
+    <meta name="robots" content="index, follow" />
+    <meta
+      name="description"
+      content="VibeShare is a free Listen Together platform for real-time social music rooms. Create a public or private room, share a link or invite code, queue YouTube tracks, chat live, and listen in sync with friends — no account required."
+    />
+    <meta
+      name="keywords"
+      content="VibeShare, Listen Together, listen together, vibestogether, synchronized music, YouTube listen party, social music room, shared queue, live music chat, anonymous music room"
+    />
+
+    <!-- Open Graph -->
+    <meta property="og:site_name" content="VibeShare" />
+    <meta property="og:title" content="VibeShare — Listen Together | Real-Time Social Music Rooms" />
+    <meta
+      property="og:description"
+      content="VibeShare is a Listen Together platform: create a room, share a link or invite code, queue YouTube tracks, and listen in sync with friends in real time — no sign-up required."
+    />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://vibestogether.vercel.app/" />
+    <meta property="og:image" content="https://vibestogether.vercel.app/og-image.png" />
+    <meta property="og:image:alt" content="VibeShare Listen Together platform home screen showing live music rooms and vibe presets" />
+    <meta property="og:locale" content="en_US" />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="VibeShare — Listen Together | Real-Time Social Music Rooms" />
+    <meta
+      name="twitter:description"
+      content="Same song, same second, wherever you are. VibeShare is a free Listen Together platform with shared YouTube queues, live chat, and instant invite codes — no account needed."
+    />
+    <meta name="twitter:image" content="https://vibestogether.vercel.app/og-image.png" />
+    <meta name="twitter:image:alt" content="VibeShare Listen Together platform preview" />
+
+    <!-- Structured Data -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "VibeShare",
+        "alternateName": "Listen Together",
+        "url": "https://vibestogether.vercel.app/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Web",
+        "browserRequirements": "Requires JavaScript and a modern web browser",
+        "isAccessibleForFree": true,
+        "description": "VibeShare is an open-source Listen Together platform for real-time synchronized YouTube music listening, shared queues, and live chat without accounts or sign-ups.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Real-time synchronized YouTube playback",
+          "No account or sign-up required (anonymous sessions)",
+          "Public and private invite-code music rooms",
+          "Shared track queue with search and drag-and-drop reordering",
+          "Live room chat, presence, and host moderation"
+        ]
+      }
+    </script>
+
     <link rel="preconnect" href="https://www.youtube-nocookie.com" />
     <link rel="preconnect" href="https://i.ytimg.com" />
-    <title>Listen Together</title>
+    <title>VibeShare — Listen Together | Real-Time Social Music Rooms</title>
   </head>
   <body>
     <div id="root"></div>
