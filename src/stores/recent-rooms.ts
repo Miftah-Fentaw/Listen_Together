@@ -19,7 +19,7 @@ interface RecentRoomsStore {
   forget: (slug: string) => void
 }
 
-/** Rooms this browser joined recently, for the sidebar. Stored locally only. */
+/** Rooms this browser joined recently, for the My rooms page. Stored locally only. */
 export const useRecentRooms = create<RecentRoomsStore>()(
   persist(
     (set) => ({
