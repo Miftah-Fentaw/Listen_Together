@@ -233,15 +233,15 @@ export function PlayerCard({
       <PlayerSlot className="relative aspect-video min-h-[200px] w-full overflow-hidden rounded-2xl bg-black ring-1 ring-white/[0.08]">
         {idle && (
           <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-ink p-6 text-center">
-            <Art variant="wave" className="size-20 rounded-2xl shadow-2xl sm:size-28" />
+            <Art variant="wave" className="size-28 rounded-2xl shadow-2xl max-sm:hidden" />
             <div>
               <p className="font-semibold">{queueLength ? 'The queue has finished' : 'The queue is empty'}</p>
               <p className="mt-1 text-sm text-muted-foreground">
-                {canQueue ? 'Paste a YouTube link to get the music started for everyone.' : 'The host will start the music soon.'}
+                {canQueue ? 'Search for a song to get the music started for everyone.' : 'The host will start the music soon.'}
               </p>
             </div>
             {canQueue && (
-              <button type="button" onClick={onAddTrack} className="inline-flex h-10 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-brand-foreground">
+              <button type="button" onClick={onAddTrack} className="inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-brand px-5 text-sm font-semibold text-brand-foreground">
                 <ListPlus className="size-4" aria-hidden />
                 Add a track
               </button>
