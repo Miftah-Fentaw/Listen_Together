@@ -12,7 +12,7 @@ import { useLocation } from 'react-router'
 import { toast } from 'sonner'
 import { loadRoomSnapshot } from '@/features/rooms/api'
 import { useRoomConnection } from '@/features/rooms/useRoomConnection'
-import { APP_NAME } from '@/lib/constants'
+import { APP_NAME, BRAND_NAME } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 import { usePlayerRuntime, usePlayerSlot } from '@/stores/player-runtime'
 import { useRecentRooms } from '@/stores/recent-rooms'
@@ -44,7 +44,7 @@ function ActiveSession({ roomId, userId }: { roomId: string; userId: string }) {
     return () => {
       cancelled = true
       usePlayerRuntime.getState().reset()
-      document.title = APP_NAME
+      document.title = `${BRAND_NAME} — ${APP_NAME}`
     }
   }, [roomId])
 
