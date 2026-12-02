@@ -32,11 +32,11 @@ export function CodeInput({ value, onChange, error, size = 'md', autoFocus, labe
 
   const focus = (i: number) => refs.current[Math.max(0, Math.min(LENGTH - 1, i))]?.focus()
 
-  // Sized so 8 boxes + dash fit a 358 px phone card; larger from sm up.
+  // Sized so 8 boxes + dash fit a 358 px phone card (they shrink below that); larger from sm up.
   const box = size === 'lg' ? 'h-12 w-8 text-lg sm:h-14 sm:w-12 sm:text-xl' : 'h-12 w-8 text-lg sm:w-[2.1rem]'
 
   return (
-    <div className={cn('flex items-center gap-1', size === 'lg' ? 'sm:gap-2' : 'sm:gap-1.5')} role="group" aria-label={label}>
+    <div className={cn('flex max-w-full min-w-0 items-center gap-1', size === 'lg' ? 'sm:gap-2' : 'sm:gap-1.5')} role="group" aria-label={label}>
       {chars.map((char, i) => (
         <span key={i} className="contents">
           {i === 4 && <span className="h-0.5 w-2.5 shrink-0 rounded bg-subtle" aria-hidden />}
@@ -81,7 +81,7 @@ export function CodeInput({ value, onChange, error, size = 'md', autoFocus, labe
               else if (e.key === 'ArrowRight') focus(i + 1)
             }}
             className={cn(
-              'rounded-xl border bg-surface text-center font-semibold uppercase caret-brand transition-colors outline-none',
+              'min-w-0 rounded-xl border bg-surface text-center font-semibold uppercase caret-brand transition-colors outline-none',
               box,
               error
                 ? 'border-error/70 bg-error/10 text-error'
@@ -101,11 +101,11 @@ export function CodeInput({ value, onChange, error, size = 'md', autoFocus, labe
 export function CodeDisplay({ code, className }: { code: string; className?: string }) {
   const chars = clean(code).split('')
   return (
-    <div className={cn('flex items-center gap-1.5 sm:gap-2', className)} aria-label={`Invite code ${code}`}>
+    <div className={cn('flex max-w-full min-w-0 items-center gap-1 sm:gap-2', className)} aria-label={`Invite code ${code}`}>
       {chars.map((c, i) => (
         <span key={i} className="contents">
-          {i === 4 && <span className="mx-1 h-0.5 w-3 rounded bg-subtle" aria-hidden />}
-          <span className="flex h-14 w-9 items-center justify-center rounded-xl bg-surface text-2xl font-semibold sm:h-[4.5rem] sm:w-12 sm:text-3xl">
+          {i === 4 && <span className="h-0.5 w-2.5 shrink-0 rounded bg-subtle sm:mx-1 sm:w-3" aria-hidden />}
+          <span className="flex h-14 w-9 min-w-0 items-center justify-center rounded-xl bg-surface text-2xl font-semibold sm:h-[4.5rem] sm:w-12 sm:text-3xl">
             {c}
           </span>
         </span>
