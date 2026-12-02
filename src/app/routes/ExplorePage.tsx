@@ -6,7 +6,6 @@ import { EmptyState, ErrorState } from '@/components/common/StateViews'
 import { InviteCodeCard } from '@/components/join/InviteCodeCard'
 import { JoinRoomDialog, type JoinTarget } from '@/components/join/JoinRoomDialog'
 import { PAGE } from '@/components/layout/page'
-import { PageHeader } from '@/components/layout/PageHeader'
 import { joinTarget } from '@/components/rooms/join-target'
 import { PrivateHint, RoomList, RoomListSkeleton } from '@/components/rooms/RoomList'
 import { Button } from '@/components/ui/button'
@@ -42,7 +41,7 @@ export function ExplorePage() {
   const searchRef = useRef<HTMLInputElement>(null)
   const [target, setTarget] = useState<JoinTarget | null>(null)
 
-  // The sidebar search navigates here with ?q=…; follow it.
+  // Links can open this page with ?q=…; follow it.
   const urlQuery = params.get('q') ?? ''
   const [syncedQuery, setSyncedQuery] = useState(urlQuery)
   if (urlQuery !== syncedQuery) {
@@ -137,9 +136,8 @@ export function ExplorePage() {
   }
 
   return (
-    <div className={`${PAGE} pt-2 lg:pt-4`}>
-      <PageHeader crumbs={[{ label: 'Home', to: '/' }, { label: 'Live rooms' }]} className="max-lg:hidden" />
-      <div className="mt-4 flex items-start justify-between gap-4 lg:mt-3">
+    <div className={`${PAGE} pt-2 lg:pt-8`}>
+      <div className="mt-4 flex items-start justify-between gap-4 lg:mt-0">
         <div>
           <h1 className="text-3xl font-bold tracking-tight sm:text-[2.5rem]">Live rooms</h1>
           <p className="mt-2 hidden text-muted-foreground sm:block">
