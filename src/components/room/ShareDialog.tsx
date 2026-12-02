@@ -5,14 +5,14 @@ import { InviteShare } from '@/components/share/InviteShare'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { rotateInvite } from '@/features/rooms/api'
-import { getInvite, inviteLink, roomLink, saveInvite } from '@/features/rooms/invite-storage'
+import { inviteLink, roomLink, saveInvite, useInvite } from '@/features/rooms/invite-storage'
 import { errorMessage } from '@/lib/supabase/rpc'
 import { selectIsHost, useRoomStore } from '@/stores/room-store'
 
 export function ShareDialog({ open, onOpenChange, welcome }: { open: boolean; onOpenChange: (o: boolean) => void; welcome?: boolean }) {
   const room = useRoomStore((s) => s.room)!
   const isHost = useRoomStore(selectIsHost)
-  const [code, setCode] = useState(() => getInvite(room.slug))
+  const code = useInvite(room.slug)
   const [rotating, setRotating] = useState(false)
   const isPrivate = room.visibility === 'private'
 
@@ -21,7 +21,6 @@ export function ShareDialog({ open, onOpenChange, welcome }: { open: boolean; on
     try {
       const next = await rotateInvite(room.id)
       saveInvite(room.slug, next)
-      setCode(next)
       toast.success('New invite code created', { description: 'The old code no longer works.' })
     } catch (err) {
       toast.error(errorMessage(err))
