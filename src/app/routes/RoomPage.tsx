@@ -12,6 +12,7 @@ import { ensureSession } from '@/features/authentication/session'
 import { normalizeNickname, validateNickname } from '@/features/authentication/nickname'
 import { fetchMembership, fetchRoomBySlug, getPublicRoom, joinRoom } from '@/features/rooms/api'
 import { forgetInvite, getInvite, saveInvite } from '@/features/rooms/invite-storage'
+import { usePageSeo } from '@/hooks/usePageSeo'
 import { isSupabaseConfigured } from '@/lib/supabase/client'
 import { ApiError, errorMessage } from '@/lib/supabase/rpc'
 import { useIdentityStore } from '@/stores/identity-store'
@@ -95,6 +96,12 @@ function PrivateGate({ notice, onJoined }: { notice?: string; onJoined: (roomId:
  */
 export function RoomPage() {
   const { slug = '' } = useParams()
+  usePageSeo({
+    title: 'Listening Room',
+    description: 'Listen to YouTube tracks in real-time sync with friends on VibeShare.',
+    path: `/r/${slug}`,
+    noindex: true,
+  })
   const location = useLocation()
   const navigate = useNavigate()
   const [welcome] = useState(() => Boolean((location.state as { justCreated?: boolean } | null)?.justCreated))
