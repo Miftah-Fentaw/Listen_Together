@@ -1,7 +1,23 @@
 {
   "name": "listen-together",
+  "description": "VibeShare — Listen Together: real-time social music rooms with synced YouTube playback, shared queues, and live chat.",
   "private": true,
   "version": "0.0.0",
+  "license": "MIT",
+  "homepage": "https://vibestogether.vercel.app/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Miftah-Fentaw/Listen_Together.git"
+  },
+  "keywords": [
+    "vibeshare",
+    "listen-together",
+    "music",
+    "youtube",
+    "realtime",
+    "supabase",
+    "react"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite",
