@@ -1,9 +1,8 @@
-import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useId, useState } from 'react'
 import { Copy, Globe, Loader2, Lock, Power } from 'lucide-react'
 import { toast } from 'sonner'
 import { Avatar } from '@/components/common/Avatar'
-import { Segmented, Stepper } from '@/components/common/Controls'
+import { ChoiceChip, Segmented, Stepper } from '@/components/common/Controls'
 import { FieldLabel } from '@/components/common/Pills'
 import {
   AlertDialog,
@@ -22,9 +21,9 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Switch } from '@/components/ui/switch'
 import { transferHost } from '@/features/participants/api'
 import { closeRoom, rotateInvite, updateRoomSettings } from '@/features/rooms/api'
-import { getInvite, roomCode, saveInvite } from '@/features/rooms/invite-storage'
+import { forgetInvite, roomCode, saveInvite, useInvite } from '@/features/rooms/invite-storage'
 import { useCopy } from '@/hooks/useCopy'
-import { CAPACITY_NO_LIMIT, capacityLabel } from '@/lib/constants'
+import { CAPACITY_NO_LIMIT, CAPACITY_PRESETS, capacityLabel, GENRES, ROOM_DESCRIPTION_MAX, ROOM_NAME_MAX } from '@/lib/constants'
 import { errorMessage } from '@/lib/supabase/rpc'
 import { selectOnlineCount, useRoomStore } from '@/stores/room-store'
 import type { Room, RoomVisibility } from '@/types/domain'
@@ -38,13 +37,20 @@ function Toggle({ label, checked, onChange }: { label: string; checked: boolean;
   )
 }
 
+const FIELD = 'w-full rounded-2xl border border-border bg-surface px-4 text-base outline-none placeholder:text-subtle focus:border-brand lg:text-[0.95rem] focus:ring-3 focus:ring-brand/25'
+const NO_GENRE = 'none'
+
 function SettingsForm({ room, onDone }: { room: Room; onDone: () => void }) {
-  const navigate = useNavigate()
   const participants = useRoomStore((s) => s.participants)
+  const presence = useRoomStore((s) => s.presence)
   const me = useRoomStore((s) => s.me)
   const here = useRoomStore(selectOnlineCount)
   const { copy } = useCopy()
 
+  const ids = { name: useId(), description: useId() }
+  const [name, setName] = useState(room.name)
+  const [description, setDescription] = useState(room.description ?? '')
+  const [genre, setGenre] = useState(room.genre ?? NO_GENRE)
   const [visibility, setVisibility] = useState<RoomVisibility>(room.visibility)
   const [capacity, setCapacity] = useState(room.maxParticipants)
   const [guestQueue, setGuestQueue] = useState(room.allowGuestQueue)
@@ -52,9 +58,12 @@ function SettingsForm({ room, onDone }: { room: Room; onDone: () => void }) {
   const [guestSkip, setGuestSkip] = useState(room.allowGuestSkip)
   const [chatEnabled, setChatEnabled] = useState(room.chatEnabled)
   const [slowMode, setSlowMode] = useState(room.slowModeSeconds > 0)
-  const others = participants.filter((p) => p.id !== me?.id)
-  const [nextHost, setNextHost] = useState(others[0]?.id ?? '')
-  const [invite, setInvite] = useState(() => getInvite(room.slug))
+  // Only people who are here now: handing over to someone who left would leave
+  // the room without a host for a while.
+  const others = participants.filter((p) => p.id !== me?.id && presence[p.userId])
+  const [pickedHost, setPickedHost] = useState('')
+  const nextHost = others.find((p) => p.id === pickedHost) ?? others[0]
+  const invite = useInvite(room.slug)
   const [saving, setSaving] = useState(false)
   const [busy, setBusy] = useState<string | null>(null)
 
@@ -62,6 +71,9 @@ function SettingsForm({ room, onDone }: { room: Room; onDone: () => void }) {
     setSaving(true)
     try {
       const { room: updated, inviteCode } = await updateRoomSettings(room.id, {
+        name: name.trim(),
+        description: description.trim() || null,
+        genre: genre === NO_GENRE ? null : genre,
         visibility,
         maxParticipants: capacity,
         allowGuestQueue: guestQueue,
@@ -74,7 +86,10 @@ function SettingsForm({ room, onDone }: { room: Room; onDone: () => void }) {
       if (inviteCode) {
         saveInvite(updated.slug, inviteCode)
         toast.success('Room is now private', { description: `New invite code ${inviteCode}. Share it from “Share”.` })
-      } else toast.success('Room settings saved')
+      } else {
+        if (updated.visibility === 'public') forgetInvite(updated.slug)
+        toast.success('Room settings saved')
+      }
       onDone()
     } catch (err) {
       toast.error(errorMessage(err))
@@ -88,7 +103,6 @@ function SettingsForm({ room, onDone }: { room: Room; onDone: () => void }) {
     try {
       const code = await rotateInvite(room.id)
       saveInvite(room.slug, code)
-      setInvite(code)
       toast.success('Invite code reset', { description: 'The old code no longer works.' })
     } catch (err) {
       toast.error(errorMessage(err))
@@ -98,12 +112,11 @@ function SettingsForm({ room, onDone }: { room: Room; onDone: () => void }) {
   }
 
   const transfer = async () => {
-    const target = others.find((p) => p.id === nextHost)
-    if (!target) return
+    if (!nextHost) return
     setBusy('transfer')
     try {
-      await transferHost(room.id, target.id)
-      toast.success(`${target.nickname} is now the host`, { description: 'You handed over playback controls.' })
+      await transferHost(room.id, nextHost.id)
+      toast.success(`${nextHost.nickname} is now the host`, { description: 'You handed over playback controls.' })
       onDone()
     } catch (err) {
       toast.error(errorMessage(err))
@@ -114,12 +127,14 @@ function SettingsForm({ room, onDone }: { room: Room; onDone: () => void }) {
 
   const end = async () => {
     setBusy('end')
+    useRoomStore.getState().setEnding(true)
     try {
-      useRoomStore.getState().setExitReason('left')
       await closeRoom(room.id)
       toast.success('Room ended for everyone')
-      navigate('/', { replace: true })
+      useRoomStore.getState().setExitReason('left')
     } catch (err) {
+      // Still open, and we're still in it.
+      useRoomStore.getState().setEnding(false)
       toast.error(errorMessage(err))
       setBusy(null)
     }
@@ -129,7 +144,40 @@ function SettingsForm({ room, onDone }: { room: Room; onDone: () => void }) {
 
   return (
     <>
-      <div className="scroll-thin flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto px-6 pb-6">
+      <div className="scroll-thin flex min-h-0 flex-1 flex-col gap-7 overflow-y-auto px-6 pt-1 pb-6">
+        <section className="flex flex-col gap-2.5">
+          <FieldLabel>About the room</FieldLabel>
+          <label htmlFor={ids.name} className="sr-only">
+            Room name
+          </label>
+          <input id={ids.name} value={name} onChange={(e) => setName(e.target.value)} maxLength={ROOM_NAME_MAX} placeholder="Room name" className={`${FIELD} h-12 font-semibold`} />
+          <label htmlFor={ids.description} className="sr-only">
+            Description
+          </label>
+          <textarea
+            id={ids.description}
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            maxLength={ROOM_DESCRIPTION_MAX}
+            rows={2}
+            placeholder="What’s this room about? (optional)"
+            className={`${FIELD} resize-none py-3`}
+          />
+          <Select value={genre} onValueChange={setGenre}>
+            <SelectTrigger className="data-[size=default]:h-12 w-full rounded-2xl" aria-label="Genre">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={NO_GENRE}>No genre</SelectItem>
+              {GENRES.map((g) => (
+                <SelectItem key={g.value} value={g.value}>
+                  {g.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </section>
+
         <section className="flex flex-col gap-2.5">
           <FieldLabel>Visibility</FieldLabel>
           <Segmented
@@ -150,6 +198,14 @@ function SettingsForm({ room, onDone }: { room: Room; onDone: () => void }) {
             <Stepper value={capacity} onChange={setCapacity} min={2} max={CAPACITY_NO_LIMIT} label="Capacity" format={capacityLabel} className="w-36 justify-between" />
             <span className="text-sm text-muted-foreground">listeners max · {here} here now</span>
           </div>
+          <div className="flex flex-wrap gap-2">
+            {[...CAPACITY_PRESETS, CAPACITY_NO_LIMIT].map((n) => (
+              <ChoiceChip key={n} selected={capacity === n} onClick={() => setCapacity(n)} className="h-9 px-3.5">
+                {capacityLabel(n)}
+              </ChoiceChip>
+            ))}
+          </div>
+          {capacity < here && <p className="text-xs text-subtle">Nobody gets removed. New people can join once there’s space.</p>}
         </section>
 
         <section className="flex flex-col gap-2.5">
@@ -176,8 +232,8 @@ function SettingsForm({ room, onDone }: { room: Room; onDone: () => void }) {
         <section className="flex flex-col gap-2.5">
           <FieldLabel>Host</FieldLabel>
           <div className="flex gap-3">
-            <Select value={nextHost} onValueChange={setNextHost} disabled={others.length === 0}>
-              <SelectTrigger className="h-12 flex-1 rounded-2xl" aria-label="New host">
+            <Select value={nextHost?.id ?? ''} onValueChange={setPickedHost} disabled={others.length === 0}>
+              <SelectTrigger className="data-[size=default]:h-12 flex-1 rounded-2xl" aria-label="New host">
                 <SelectValue placeholder="No one else is here yet" />
               </SelectTrigger>
               <SelectContent>
@@ -251,7 +307,7 @@ function SettingsForm({ room, onDone }: { room: Room; onDone: () => void }) {
         <Button variant="dark" size="2xl" className="flex-1" onClick={onDone}>
           Cancel
         </Button>
-        <Button size="2xl" className="flex-1" onClick={save} disabled={saving}>
+        <Button size="2xl" className="flex-1" onClick={save} disabled={saving || !name.trim()}>
           {saving && <Loader2 className="animate-spin" data-icon="inline-start" />}
           Save changes
         </Button>
