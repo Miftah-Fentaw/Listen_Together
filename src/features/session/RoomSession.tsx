@@ -50,7 +50,7 @@ function ActiveSession({ roomId, userId }: { roomId: string; userId: string }) {
 
   useRoomConnection(roomId, userId)
 
-  // Sidebar "Your rooms": remember this one; forget it once it's gone.
+  // "My rooms" page: remember this one; forget it once it's gone.
   const recentSlug = useRoomStore((s) => s.room?.slug)
   const recentVisibility = useRoomStore((s) => s.room?.visibility)
   useEffect(() => {
@@ -67,7 +67,7 @@ function ActiveSession({ roomId, userId }: { roomId: string; userId: string }) {
   useEffect(() => {
     if (!exitReason) return
     const store = useRoomStore.getState()
-    // Left, closed, removed: the sidebar link would lead nowhere useful.
+    // Left, closed, removed: its link on My rooms would lead nowhere useful.
     const gone = store.room?.slug ?? store.active?.slug
     if (gone) useRecentRooms.getState().forget(gone)
     if (exitReason === 'left') {
@@ -145,7 +145,7 @@ function FloatingPlayer() {
   if (!room) return null
 
   // No slot on screen (narrow windows, phones): the video floats just above
-  // the player bar, which carries the controls. Never covered, ≥ 200 px tall.
+  // the player bar (which sits on the bottom nav), which carries the controls. Never covered, ≥ 200 px tall.
   return (
     <div
       ref={containerRef}
@@ -153,7 +153,7 @@ function FloatingPlayer() {
         'fixed overflow-hidden bg-black',
         inSlot
           ? 'z-20'
-          : 'inset-x-2 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-40 mx-auto aspect-video min-h-[200px] max-w-[24rem] rounded-2xl border border-white/15 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.8)] lg:right-8 lg:bottom-[6.75rem] lg:left-auto lg:mx-0 lg:w-[22rem]',
+          : 'inset-x-2 bottom-[calc(var(--nav-h)+4.75rem+env(safe-area-inset-bottom))] z-40 mx-auto aspect-video min-h-[200px] max-w-[24rem] rounded-2xl border border-white/15 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.8)] lg:right-8 lg:bottom-[calc(var(--nav-h)+5.75rem+env(safe-area-inset-bottom))] lg:left-auto lg:mx-0 lg:w-[22rem]',
         hideVideo && 'invisible',
       )}
       aria-label={inSlot ? undefined : 'Video player'}
