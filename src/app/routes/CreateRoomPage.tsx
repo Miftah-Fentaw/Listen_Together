@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { normalizeNickname, validateNickname } from '@/features/authentication/nickname'
 import { createRoom } from '@/features/rooms/api'
 import { saveInvite } from '@/features/rooms/invite-storage'
+import { usePageSeo } from '@/hooks/usePageSeo'
 import {
   CAPACITY_NO_LIMIT,
   CAPACITY_PRESETS,
@@ -49,6 +50,12 @@ function Counter({ value, max }: { value: number; max: number }) {
 }
 
 export function CreateRoomPage() {
+  usePageSeo({
+    title: 'Create a Music Room',
+    description:
+      'Start a public or private Listen Together room on VibeShare in seconds. Share your room link or invite code and queue YouTube tracks in real-time sync.',
+    path: '/create',
+  })
   const navigate = useNavigate()
   // Home's ready-made rooms link here with ?vibe=…
   const [params] = useSearchParams()
