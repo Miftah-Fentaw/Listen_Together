@@ -19,7 +19,8 @@ import {
 import type { RoomSort } from '@/features/rooms/api'
 import { usePublicRooms } from '@/features/rooms/usePublicRooms'
 import { useDebouncedValue } from '@/hooks/useDebouncedValue'
-import { GENRES } from '@/lib/constants'
+import { usePageSeo } from '@/hooks/usePageSeo'
+import { GENRES, genreLabel } from '@/lib/constants'
 import { isSupabaseConfigured } from '@/lib/supabase/client'
 import { cn } from '@/lib/utils'
 
@@ -40,6 +41,15 @@ export function ExplorePage() {
   const debounced = useDebouncedValue(search, 300)
   const searchRef = useRef<HTMLInputElement>(null)
   const [target, setTarget] = useState<JoinTarget | null>(null)
+  const activeGenreLabel = genreLabel(genre)
+
+  usePageSeo({
+    title: activeGenreLabel ? `${activeGenreLabel} Live Music Rooms` : 'Explore Live Music Rooms',
+    description: activeGenreLabel
+      ? `Discover live ${activeGenreLabel} Listen Together rooms on VibeShare. Pick a nickname and listen in real-time sync with friends.`
+      : 'Browse live public Listen Together music rooms by genre on VibeShare. Join any room with a nickname and listen to YouTube tracks in real time.',
+    path: activeGenreLabel && genre ? `/explore?genre=${encodeURIComponent(genre)}` : '/explore',
+  })
 
   // Links can open this page with ?q=…; follow it.
   const urlQuery = params.get('q') ?? ''
