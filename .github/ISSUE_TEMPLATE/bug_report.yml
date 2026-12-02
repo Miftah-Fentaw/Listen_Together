@@ -1,0 +1,51 @@
+name: Bug Report
+description: Report a bug in VibeShare — Listen Together
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please check existing issues first and avoid posting private invite codes or API keys.
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: A clear and concise description of the bug.
+      placeholder: Playback drift didn't resync when joining a room...
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Step-by-step instructions to reproduce the issue.
+      placeholder: |
+        1. Open https://vibestogether.vercel.app/ (or local dev)
+        2. Create a room and queue a YouTube track
+        3. Join in a second browser window
+        4. Observe...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What you expected to happen instead.
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser & OS
+      description: e.g. Chrome 131 on macOS, Safari on iOS 18, Firefox on Linux
+      placeholder: Chrome 131 / macOS
+    validations:
+      required: false
+  - type: textarea
+    id: context
+    attributes:
+      label: Screenshots or console output
+      description: Optional screenshots, network errors, or console logs.
+    validations:
+      required: false
