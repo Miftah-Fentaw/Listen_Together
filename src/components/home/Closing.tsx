@@ -33,6 +33,10 @@ export function HowItWorks() {
 }
 
 const QUESTIONS = [
+  {
+    q: 'What is VibeShare?',
+    a: 'VibeShare (vibestogether.vercel.app) is an open-source Listen Together platform. Pick a nickname, open a public or private room, and listen to YouTube tracks in real-time sync with friends.',
+  },
   { q: 'Do I need an account?', a: 'No. You pick a nickname and you’re in. There’s no email, password or phone number.' },
   { q: 'Where does the music come from?', a: 'YouTube. Search for a song or paste a link, and everyone’s browser plays that video, kept on the same second.' },
   { q: 'Who controls what’s playing?', a: 'The host plays, pauses and seeks. The host also decides whether everyone else can add, reorder or skip tracks.' },
