@@ -1,89 +1,194 @@
-# Listen Together
+<div align="center">
 
-Real-time social music listening in the browser. Create a public or private room, share a link, and listen to YouTube tracks in sync with friends, with a shared queue, live chat and presence. **No accounts and no registration.** Visitors pick a nickname and get an anonymous Supabase session.
+# 🎧 VibeShare — Listen Together
 
-The UI is a frosted-glass music app: one translucent warm-grey window that fills the screen edge to edge, with a main panel (a near-black hero card and numbered track-style lists), a right-hand column on wide screens ("Now playing", "Live now", or the room's chat), a floating player bar, and a full-width bottom navigation bar on every screen size: five big labelled icons with Home in the middle, where the current page is larger and white and the others are grey. White type, mint-green `#5BD48A` for play / join actions, Inter type. Theme tokens live in `src/styles/globals.css`.
+**Same song, same second, wherever you are.**
 
-- **Frontend:** React 19, TypeScript, Vite, Tailwind CSS v4, shadcn/ui (Radix), Lucide, Zustand, React Router, dnd-kit
-- **Backend:** Supabase **free plan**, with no Edge Functions or other server code to deploy: Postgres (RLS + RPC functions), Realtime Broadcast/Presence with Realtime Authorization, Anonymous Auth, and the Vault, `http` and `pg_cron` extensions
-- **Playback:** YouTube IFrame Player API (privacy-enhanced `youtube-nocookie.com` host)
-- **Hosting:** Vercel (static SPA)
+**VibeShare** ([vibestogether.vercel.app](https://vibestogether.vercel.app/)) is an open-source **Listen Together** platform for real-time social music rooms in the browser. Create a public or private room, share a link or 8-character invite code, queue YouTube tracks, and listen in sync with live chat and presence — **no accounts, no passwords, and no backend server to deploy.**
+
+<p>
+  <a href="https://vibestogether.vercel.app/"><img src="https://img.shields.io/badge/Live%20Platform-vibestogether.vercel.app-5BD48A?style=for-the-badge&logo=vercel&logoColor=151512" alt="Live Platform" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-f7f6f2?style=for-the-badge" alt="MIT License" /></a>
+  <a href="./CONTRIBUTING.md"><img src="https://img.shields.io/badge/PRs-Welcome-5BD48A?style=for-the-badge" alt="PRs Welcome" /></a>
+  <a href="./AGENTS.md"><img src="https://img.shields.io/badge/AI%20Agents-AGENTS.md-2c2b25?style=for-the-badge" alt="AGENTS.md" /></a>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=white" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-7.0-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Vite-8.4-646CFF?style=flat-square&logo=vite&logoColor=white" alt="Vite" />
+  <img src="https://img.shields.io/badge/Tailwind%20CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4" />
+  <img src="https://img.shields.io/badge/Supabase-Postgres%20%2B%20Realtime-3FCF8E?style=flat-square&logo=supabase&logoColor=white" alt="Supabase" />
+</p>
+
+[🚀 Open VibeShare](https://vibestogether.vercel.app/) · [✨ Features](#-features) · [⚡ Quick Start](#-quick-start) · [🏗️ Architecture](#️-how-it-works) · [🤝 Contributing](./CONTRIBUTING.md) · [🤖 AI Agents](./AGENTS.md)
+
+<br />
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <a href="https://vibestogether.vercel.app/">
+        <img src="./image1.png" alt="VibeShare Listen Together home screen showing the hero card, vibe presets, and live rooms sidebar" />
+      </a>
+      <br />
+      <sub><b>Home Hero & Vibe Presets</b> — Start a room in seconds or join with a code, no account required.</sub>
+    </td>
+    <td width="50%" align="center">
+      <a href="https://vibestogether.vercel.app/explore">
+        <img src="./image2.png" alt="VibeShare Listen Together genre wall with animated soundbars and live rooms sidebar" />
+      </a>
+      <br />
+      <sub><b>Interactive Genre Wall</b> — Browse Lo-fi, Indie, Jazz, Hip-hop, Electronic, Afrobeats, and more live rooms.</sub>
+    </td>
+  </tr>
+</table>
+
+</div>
 
 ---
 
-## Quick start (frontend only)
+## 🌐 What is VibeShare?
+
+**VibeShare** ([https://vibestogether.vercel.app/](https://vibestogether.vercel.app/)) is a **Listen Together** web platform designed for effortless shared music sessions. Instead of forcing guests to register accounts, install apps, or link paid streaming subscriptions, VibeShare drops everyone into a shared room with just a **nickname**:
+
+- **Pick a vibe or start fresh:** Choose from curated presets (`src/lib/vibes.ts`), name your room, and pick **Public** (listed on Explore) or **Private** (invite-code only).
+- **Listen on the exact same second:** NTP-style server clock offset estimation and monotonically versioned playback state keep every browser aligned on play, pause, seek, and track transitions.
+- **Zero-server backend:** Everything runs on Supabase's **free plan** using Postgres Row-Level Security (RLS), `SECURITY DEFINER` RPCs, Realtime Broadcast/Presence with Realtime Authorization, Anonymous Auth, Vault, `http`, and `pg_cron` — no Edge Functions or custom servers required.
+- **Ephemeral by design:** Nothing is kept after a room ends. When the host ends the room, the last listener leaves, or a room goes idle, the room, queue, chat history, invite code, and bans are deleted cleanly.
+
+> [!TIP]
+> Want to try it right now? Visit **[vibestogether.vercel.app](https://vibestogether.vercel.app/)** — pick a vibe on the home page, send the link or 8-character code to friends, and press play.
+
+---
+
+## ✨ Features
+
+| Area | What VibeShare Provides |
+| :--- | :--- |
+| **🪪 Zero-Account Access** | Visitors pick a nickname and receive an anonymous Supabase session automatically — no email, password, or OAuth wall. |
+| **⏱️ Synced Playback** | Authoritative room state (`playing`, `paused`, `idle`), server-clock offset estimation, drift correction (`> 0.9 s`), and autoplay unlock prompts. |
+| **🎶 Shared Queue & Search** | Add YouTube links anytime via oEmbed or search directly inside rooms via YouTube Data API v3, plus drag-and-drop queue reordering (`dnd-kit`). |
+| **🔒 Public & Private Rooms** | Public rooms get discoverable codes (`LOFI-7K2Q`) and appear on `/explore`; private rooms use secret HMAC-SHA256 invite codes (`K7Q4-ZP9M`) invisible to non-members. |
+| **💬 Live Chat & Presence** | Real-time presence, rate-limited chat with slow mode (`3 s`), system events, and host moderation (transfer host, mute, clear queue, ban). |
+| **📻 Persistent Player Bar** | Session state and the YouTube player live at the app root, so music keeps playing in a floating player bar while you browse `/` or `/explore`. |
+| **🛡️ Postgres-First Security** | Every privileged mutation flows through `supabase.rpc` using `auth.uid()` under row locks, with per-user & per-IP rate limiting and private Realtime channels. |
+| **🧹 Ephemeral Cleanup** | Automated `pg_cron` cleanup every 5 minutes removes inactive rooms, `realtime.messages`, rate-limit counters, and stale anonymous users. |
+
+---
+
+## 🎨 Visual & Design Language
+
+VibeShare's UI is crafted as a **frosted-glass music app**: one translucent warm-grey window filling the screen edge to edge:
+
+- **Main panel:** A near-black hero card, numbered track-style room/queue lists, interactive vibe presets, and an animated genre soundbar wall.
+- **Wide-screen right column:** Context-aware panel showing **"Now playing"**, **"Live now"**, or the active room's **live chat**.
+- **Navigation & player:** A floating player bar above a full-width bottom navigation bar across every screen size (`Live`, `Create`, `Home` in the center, `Join`, `My rooms`).
+- **Tokens & typography:** White text on dark warm-grey surfaces, mint-green `#5BD48A` for play/join actions, and **Inter** (`@fontsource-variable/inter`). All theme tokens live in [`src/styles/globals.css`](src/styles/globals.css).
+
+---
+
+## 🧰 Tech Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **Frontend** | React 19, TypeScript, Vite, Tailwind CSS v4, shadcn/ui (Radix), Lucide Icons, Zustand, React Router, `@dnd-kit`, `qrcode`, `sonner` |
+| **Backend (Zero Server)** | Supabase Free Plan — Postgres (RLS + `SECURITY DEFINER` RPCs), Realtime Broadcast & Presence with Realtime Authorization, Anonymous Auth, Vault, `http`, `pg_cron` |
+| **Playback** | YouTube IFrame Player API (`youtube-nocookie.com` privacy-enhanced host) + oEmbed / YouTube Data API v3 |
+| **Hosting & SEO** | Vercel (static SPA with `vercel.json` headers/rewrites, Open Graph / Twitter cards, JSON-LD `WebApplication` schema, `robots.txt`, `sitemap.xml`) |
+| **Quality & Testing** | `tsc -b`, `oxlint`, and a local throwaway Postgres test suite (`npm run test:db`) |
+
+---
+
+## ⚡ Quick Start
+
+### 1. Frontend only (instant local preview)
 
 ```bash
+git clone https://github.com/Miftah-Fentaw/Listen_Together.git
+cd Listen_Together
 npm install
 npm run dev
 ```
 
-The UI runs without a backend and shows a "Backend not connected" notice. To make rooms work, follow **Supabase setup** below and then:
+The UI runs immediately without a backend and displays a `"Backend not connected"` notice where live rooms would load.
+
+### 2. Full stack (with Supabase)
+
+After completing [Supabase Setup](#-supabase-setup) below:
 
 ```bash
 cp .env.example .env.local   # fill in VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY
 npm run dev
 ```
 
-## Supabase setup
+---
 
-Everything runs on Supabase's **free plan**. There is no server code to deploy: the backend is entirely the SQL in `supabase/migrations/`.
+## 🗄️ Supabase Setup
 
-1. **Enable anonymous sign-ins:** Dashboard → Authentication → Sign In / Providers → *Allow anonymous sign-ins*. For production, also turn on CAPTCHA protection (Turnstile or hCaptcha) for anonymous sign-ins.
-2. **Apply the migrations**, either with the CLI (`npx supabase …`, no install needed):
+Everything runs on Supabase's **free plan**. There is no Edge Function or custom backend server to deploy: the backend is entirely the SQL in [`supabase/migrations/`](supabase/migrations/).
+
+1. **Enable anonymous sign-ins:** Dashboard → Authentication → Sign In / Providers → *Allow anonymous sign-ins*. For production, turn on CAPTCHA protection (Cloudflare Turnstile or hCaptcha) for anonymous sign-ins.
+2. **Apply the migrations**, either with the Supabase CLI (`npx supabase …`, no global install needed):
    ```bash
    npx supabase login
    npx supabase link --project-ref <your-project-ref>
    npx supabase db push
    ```
-   or by pasting **`supabase/setup.sql`** (all migrations in one file) into the dashboard: SQL Editor → New query → Run. It's safe to run again. After changing a migration, regenerate it with `npm run db:bundle`.
+   or by pasting **[`supabase/setup.sql`](supabase/setup.sql)** (all migrations bundled in one idempotent file) into **Dashboard → SQL Editor → New query → Run**.
+   > [!NOTE]
+   > Whenever you modify a file inside `supabase/migrations/`, regenerate `supabase/setup.sql` with `npm run db:bundle`.
 3. **Add the frontend keys** to `.env.local` (Project Settings → API) and restart `npm run dev`.
 
-The migrations also:
-- create the invite-code HMAC key as a Supabase Vault secret (`invite_code_pepper`)
-- enable the `http` extension for YouTube title lookups
-- schedule room cleanup every 5 minutes with pg_cron
+The migrations automatically:
+- Create the invite-code HMAC key as a Supabase Vault secret (`invite_code_pepper`)
+- Enable the `http` extension for YouTube title/metadata lookups
+- Schedule automatic room and anonymous-user cleanup every 5 minutes with `pg_cron`
 
-If the cron migration reports that pg_cron is unavailable, enable it under Database → Extensions and run that file again.
+> [!IMPORTANT]
+> If the cron migration reports that `pg_cron` is unavailable, enable `pg_cron` under **Database → Extensions** in the Supabase dashboard and re-run the cron migration (`20261201000500_cron.sql`).
 
-### YouTube search
+### YouTube Search (Optional)
 
-Searching for songs inside a room needs a free YouTube Data API key. Without one, people can still paste links. The key also adds track durations (“7 tracks · 26 min left”).
+Searching for songs inside a room uses a free YouTube Data API v3 key. Without one, users can still paste any YouTube URL or video ID. Adding the key also enables track durations (e.g. `"7 tracks · 26 min left"`).
 
-1. In the [Google Cloud console](https://console.cloud.google.com/apis/library/youtube.googleapis.com), create a project and enable **YouTube Data API v3**.
-2. Under Credentials, create an **API key**. Restrict it to *YouTube Data API v3*, but leave “Application restrictions” on *None*: the requests come from your database, not from a website.
-3. Store it in the Vault from the Supabase SQL editor. It never reaches the browser.
+1. In the [Google Cloud Console](https://console.cloud.google.com/apis/library/youtube.googleapis.com), create a project and enable **YouTube Data API v3**.
+2. Under **Credentials**, create an **API key**. Restrict it to *YouTube Data API v3*, and keep **Application restrictions** set to *None* (requests originate from Postgres, not the browser).
+3. Store it in Supabase Vault via the SQL editor so it never reaches the browser:
+   ```sql
+   select vault.create_secret('<your-youtube-api-key>', 'youtube_api_key');
+   ```
 
-```sql
-select vault.create_secret('<your-youtube-api-key>', 'youtube_api_key');
-```
+YouTube grants **100 searches/day** per Google project by default (resetting at midnight Pacific time). To conserve quota, VibeShare only queries YouTube on explicit search submission, caches results for 7 days, and caps each user at 25 new searches per day.
 
-YouTube allows **100 searches a day per Google project**, shared by all your rooms, and the count resets at midnight Pacific time. To make that last, the app searches only when someone submits, reuses results for a week, and gives each person at most 25 new searches a day. You can ask Google for more through its quota form.
-
-### Environment variables
+### Environment Variables
 
 | Where | Variable | Purpose |
-| --- | --- | --- |
-| Vercel / `.env.local` | `VITE_SUPABASE_URL` | Project URL |
+| :--- | :--- | :--- |
+| Vercel / `.env.local` | `VITE_SUPABASE_URL` | Your Supabase project URL |
 | Vercel / `.env.local` | `VITE_SUPABASE_PUBLISHABLE_KEY` | Publishable key (`sb_publishable_…`). `VITE_SUPABASE_ANON_KEY` also works. |
 
-Those are public values. No secret key is used anywhere: the browser only ever has the publishable/anon key, and every privileged check happens inside Postgres.
+Both values are public. No secret or service-role key is used anywhere in the client: every privileged check happens inside Postgres.
 
-### Free-plan limits worth knowing
+### Free-Plan Limits Worth Knowing
 
-- **Realtime:** 200 concurrent connections (one per open room tab) and 2 million messages a month.
-- **Paused projects:** free projects pause after a week without activity. Restore them from the dashboard.
-- **Database size:** 500 MB. Closed rooms, their chat and their queues are deleted automatically, so usage stays small.
-
-## Deploy to Vercel
-
-Import the repository in Vercel (framework: Vite), add the two `VITE_` variables, and deploy. Vercel’s free Hobby plan is enough. `vercel.json` adds SPA rewrites, immutable caching for hashed assets and basic security headers. Set the Vercel URL as the Site URL under Supabase → Authentication → URL Configuration.
+- **Realtime:** 200 concurrent connections (one per open room tab) and 2 million messages/month.
+- **Paused projects:** Free Supabase projects pause after 7 days of inactivity; restore them anytime from the dashboard.
+- **Database size:** 500 MB. Because closed rooms, queues, and chat messages are automatically deleted, database footprint stays minimal.
 
 ---
 
-## How it works
+## ▲ Deploy to Vercel
 
-```
+Import the repository into Vercel (framework preset: **Vite**), configure the two `VITE_` environment variables, and deploy. Vercel's free Hobby plan is sufficient.
+
+[`vercel.json`](vercel.json) handles SPA rewrites, immutable caching for `/assets/*`, strict security headers (`X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`), and direct serving for SEO assets (`/robots.txt`, `/sitemap.xml`, `/site.webmanifest`, `/og-image.png`). After deploying, set your Vercel domain (e.g. `https://vibestogether.vercel.app`) as the **Site URL** under **Supabase → Authentication → URL Configuration**.
+
+---
+
+## 🏗️ How It Works
+
+```text
 Browser (anonymous session)                       Supabase
 ────────────────────────────                      ─────────────────────────────────────────────
  reads ──────────── PostgREST + RLS ───────────▶  rooms / participants / queue_items / messages
@@ -96,109 +201,124 @@ Browser (anonymous session)                       Supabase
  heartbeat RPC every 20 s ─────────────────────▶  last_seen_at, host failover, clock sample
 ```
 
-### Playback synchronisation
+### Playback Synchronisation
 
-- The room row holds one **authoritative state**: current track, `playing | paused | idle`, position in seconds at `playback_updated_at` (database clock), and a monotonically increasing `playback_version`.
-- Only the `update_playback` RPC changes it, after checking that the caller is the host (or, for skips, that the host lets listeners skip). A trigger broadcasts the new row to `room:<id>`. Clients drop any update whose version is older than the one they already have.
-- Every client estimates the server clock offset NTP-style (`server_time()` and heartbeat samples, keeping the lowest-latency sample) and extrapolates `position + (now − updated_at)` while the room is playing.
-- `usePlaybackSync` keeps the local YouTube player on that timeline. It loads or cues the right video, plays or pauses, and seeks when drift exceeds 0.9 s (with a cooldown so a buffering player isn't hammered). It re-pauses an embed that someone started locally while the room is paused.
-- **Late joiners and reconnects** fetch the current row and start at the extrapolated position. After a Realtime reconnect, the client re-reads everything and resyncs its clock.
-- **Autoplay policies:** if the browser won't start audio, the player shows a "Tap to listen in sync" button. Calling `play()` inside that click satisfies autoplay rules.
-- **End of track:** the host's (or any controller's) player reports `ended` with the item id. The server advances only if that item is still current, so duplicate reports are harmless. Unplayable videos (removed, private, embedding disabled) are skipped automatically.
+- The `rooms` row holds one **authoritative state**: current track, `playing | paused | idle`, position in seconds at `playback_updated_at` (database clock), and a monotonically increasing `playback_version`.
+- Only `update_playback` mutates playback state after verifying host permissions (or listener skip permission). A Postgres trigger broadcasts updates to `room:<id>`, and clients ignore stale versions.
+- Clients estimate server clock offset NTP-style via `server_time()` and heartbeat samples (keeping the lowest-latency sample) and extrapolate `position + (now − updated_at)` during playback.
+- `usePlaybackSync` loads or cues the YouTube video, plays or pauses, seeks when drift exceeds `0.9 s` (with cooldown protection during buffering), and re-pauses embeds started locally during a paused room state.
+- **Late joiners & reconnects** hydrate from the authoritative snapshot and jump straight to the extrapolated position.
+- **Autoplay policies:** If a browser blocks unmuted autoplay, the UI surfaces a `"Tap to listen in sync"` button whose click satisfies user-gesture rules.
+- **End of track & failover:** Track end reports include the current `item_id` so duplicate end events are idempotent; unplayable videos (removed, private, embedding disabled) skip automatically.
 
-### Routes and codes
+### Routes and Codes
 
 | URL | Screen |
-| --- | --- |
-| `/` | Home: ready-made rooms, live rooms, a sync demo you can host, genres, a tour of the room, world clocks, nickname roller, invite code, FAQ |
-| `/explore` | Explore (search, genres, sort, invite-code card) |
-| `/create` | Create a room (live Explore preview). `?vibe=…` fills it in from `src/lib/vibes.ts` |
-| `/r/:slug/ready` | “Your private room is ready” (code, link, share, QR) |
-| `/rooms` | My rooms (the room you're in, rooms visited in the last day, your nickname) |
-| `/join`, `/j/:code` | Join with an invite code or link |
-| `/r/:slug` | Listening room |
+| :--- | :--- |
+| `/` | Home: ready-made vibes, live rooms, interactive sync demo, genre wall, room tour, world clocks, nickname roller, invite-code box, FAQ |
+| `/explore` | Explore live public rooms (search, genre filter, sort, invite-code card) |
+| `/create` | Create a public or private room with live Explore preview (`?vibe=…` pre-fills from `src/lib/vibes.ts`) |
+| `/r/:slug/ready` | Private room ready screen (invite code, share link, QR code) |
+| `/rooms` | My rooms (active room, rooms visited in the last 24h, nickname editor) |
+| `/join`, `/j/:code`, `/join/:code` | Join with an 8-character invite code or direct invite link |
+| `/r/:slug` | Live listening room |
 
-Every room has a **room code** like `LOFI-7K2Q` (four letters from the name plus four random characters). It is the room’s URL (`/r/lofi-7k2q`), and for public rooms it also works as a join code. Private rooms additionally have a secret **invite code** like `K7Q4-ZP9M`, and only that code gets you in.
+Every room gets a **room code** such as `LOFI-7K2Q` (four letters derived from the room name plus four random characters), which serves as its URL (`/r/lofi-7k2q`) and public join code. Private rooms additionally receive a secret 8-character **invite code** such as `K7Q4-ZP9M` required to preview or enter.
 
-### Player bar and video
+### Player Bar, Video & YouTube Policy
 
-The session (realtime channel, heartbeat, YouTube player) lives at the app root, so music keeps playing when you leave the room page. While you're in a room, a floating player bar just above the bottom navigation shows the track, the transport controls (for the host, or anyone the host allows) and your own volume; tap it to return, × to leave.
+- The active room session (Realtime channel, heartbeat, YouTube player) lives at the app root so music continues seamlessly across navigation via the floating player bar (`×` to leave, tap to return).
+- A single YouTube player DOM node dynamically positions over the room's hero area, the desktop `"Now playing"` sidebar, or floats just above the player bar on compact screens.
+- **YouTube IFrame compliance:** Nothing is overlaid on top of the video frame (badges, `"Tap to listen"`, and unavailable notices sit beside or below it), and the player remains visible at least `200 px` tall while playing.
 
-The video is a single DOM node, positioned over whichever video area is on screen: the room's hero card, or the "Now playing" column on wide screens elsewhere in the app. Without one (narrower windows, phones) it floats just above the player bar.
+### Security Model
 
-### YouTube policy
+- **Anonymous identity:** Sessions use Supabase Anonymous Auth. Host authority is stored in `participants.role` and checked server-side under row locks on every privileged action.
+- **Private room isolation:** Private rooms are excluded from `list_public_rooms` and hidden by RLS. Joining an unauthorized or nonexistent private slug returns the same `room_not_found` response to prevent enumeration.
+- **RPCs, not client trust:** Write RPCs read `auth.uid()` directly from the JWT session, validate inputs, enforce fixed-window per-user and per-IP rate limits, and delegate to internal `app_*` functions clients cannot call directly.
+- **HMAC-SHA256 invite codes:** 8-character codes (`~40 bits` of entropy) are stored only as keyed HMAC-SHA256 hashes in `room_invites` (zero client access). Lookups lock out after 10 wrong guesses per 10 minutes per user (30 per IP) before checking hashes. Hosts can rotate codes anytime.
+- **Chat & Realtime Authorization:** Clients may only `SELECT` (via RLS) and `INSERT` chat messages (specific columns only); triggers stamp identity/timestamps, strip control chars, cap length at 500 characters, and enforce 6 msgs / 10 s and 60 msgs / 5 min limits. Room channels are private: clients can publish Presence only, never Broadcasts.
+- **Moderation:** Hosts can transfer host role, mute listeners in chat, remove queued items, or kick & ban anonymous identities from the room. Nicknames are unique per room.
 
-- Nothing is drawn over the video: badges, "Tap to listen" and "Video unavailable" messages sit beside or below it.
-- Audio-only playback isn't allowed, so the video stays visible while it plays, at least 200 px tall.
+### Ephemeral Room Lifecycle
 
-### Security model
-
-- **Anonymous identity:** a Supabase anonymous user. A guest identity is never treated as proof of ownership: host rights live in `participants.role` and are checked server-side, under a row lock, on every privileged action.
-- **Private rooms** never appear in `list_public_rooms`, and RLS hides their rows from non-members. Joining by slug returns the same `room_not_found` as a room that doesn't exist, so private rooms can't be enumerated.
-- **RPCs, not trust:** every write RPC takes the caller’s identity from the session (`auth.uid()`), never from arguments. It validates input, rate-limits per user and per IP, and calls internal `app_*` functions that clients cannot execute directly.
-- **Invitation codes** are 8 characters from an unambiguous alphabet (`K7Q4-ZP9M`, about 40 bits). They are stored only as HMAC-SHA256 keyed with a Vault secret, in `room_invites`, a table with no client access at all. Each user gets 10 wrong guesses per 10 minutes (30 per IP); after that, lookups are refused *before* any guess is tested, and the UI shows how many attempts remain. Hosts can reset the code, which invalidates the old one.
-- **Writes:** the browser can only `SELECT` (filtered by RLS) and `INSERT` chat messages (specific columns only). A trigger stamps the sender, nickname and timestamp, strips control characters, enforces 500 characters, and rate-limits to 6 messages per 10 s and 60 per 5 min. Clients can't forge system messages.
-- **Realtime Authorization:** room channels are private. Only members can receive broadcasts and presence. Clients may publish presence only, never broadcasts, so playback commands can't be forged over the socket.
-- **Rate limits** (Postgres fixed windows) apply to room creation, joins, invitation attempts, playback, queue edits, moderation and chat.
-- **Host permissions:** play, pause and seek are always host-only. In settings the host chooses who can add tracks (everyone or host only), and whether listeners can reorder or skip. Chat can be turned off or put in slow mode (one message every 3 s). All of this is enforced in SQL.
-- **Moderation:** hosts can make someone else host, mute them in chat, clear their queued tracks, or remove them. A removed listener's anonymous identity is banned from that room. Nicknames are unique within a room.
-
-### Room lifecycle
-
-- A participant counts as **active** if seen in the last 60 s (20 s heartbeat). The host counts as disconnected after 90 s, and the longest-present active listener is promoted on the next heartbeat or cleanup run.
-- Participants disconnected for 10 minutes are released. If they come back, they rejoin automatically: public rooms through the saved nickname, private rooms through the code saved on that device.
-- **Nothing is kept after a room ends.** Deleting a room removes its participants, queue, chat, invite code, bans and event log in the same transaction. A room is deleted when:
-  - the host clicks *End room for everyone*
-  - the last person in it clicks *Leave*
-  - nobody has been connected for 5 minutes (people who just closed the tab), or 24 h have passed since its last activity
-- Clients get a `room_closed` broadcast, and listeners on the page see "This room has closed".
-- The 5-minute cleanup job also deletes what room deletion can't reach directly: Supabase's stored copies of the room's live messages (`realtime.messages`), room-scoped rate-limit counters, and anonymous users who are in no room and haven't signed in for a day. Their browser simply gets a new anonymous session next time.
-- One participant disconnecting never deletes a room while others are still in it.
+- Active participants send a heartbeat every `20 s` (considered active within `60 s`). If a host disconnects for `90 s`, the longest-present active listener is automatically promoted.
+- Disconnected participants are released after 10 minutes and rejoin cleanly on return.
+- Rooms are permanently deleted (along with participants, queue, chat, invites, bans, and event logs in one transaction) when the host clicks **End room for everyone**, the last participant clicks **Leave**, nobody has been connected for 5 minutes, or 24 hours pass since last activity.
+- `pg_cron` runs every 5 minutes to purge residual `realtime.messages`, room rate-limit counters, and inactive roomless anonymous users older than 24 hours.
 
 ---
 
-## Project structure
+## 📁 Project Structure
 
-```
-src/
-  app/            router, providers, route pages (landing, explore, create, join, room)
-  components/     ui (shadcn), layout, common (avatar, art, code boxes…), room (listening room),
-                  join, share, rooms
-  features/       business logic: authentication, rooms, participants, playback, queue, chat,
-                  session (app-root room session, player engine, player bar)
-  hooks/ lib/     helpers, Supabase client and RPC wrapper, YouTube loader and parser
-  stores/         Zustand stores (session, identity, room, player prefs)
-  types/          domain and database row types
-supabase/
-  migrations/     schema, internal functions, triggers + Realtime, RLS + grants, pg_cron,
-                  client RPCs (create_room, join_room, preview_invite, update_playback,
-                  queue_add/remove/reorder, participant_action, update_room, rotate_invite, close_room)
-  tests/local/    behaviour tests that run against a plain local Postgres
+```text
+.
+├── .github/                  # Issue templates, PR template, and CI workflow
+├── public/                   # Static assets, favicon, robots.txt, sitemap.xml, manifest, og-image
+├── scripts/                  # SQL bundler (bundle-sql.sh) and Postgres test runner (test-db.sh)
+├── src/
+│   ├── app/                  # Router, providers, and route pages (Landing, Explore, Create, Join, Room)
+│   ├── components/           # UI primitives (shadcn), layout, common, home, room, join, share, rooms
+│   ├── features/             # Business logic: auth, rooms, participants, playback, queue, chat, session
+│   ├── hooks/ lib/           # Custom hooks, Supabase client/RPC helpers, YouTube loader, vibes, constants
+│   ├── stores/               # Zustand stores (session, identity, room, player, shell, recent-rooms)
+│   └── types/                # Domain and database row TypeScript definitions
+├── supabase/
+│   ├── migrations/           # Schema, internal functions, triggers + Realtime, RLS, pg_cron, client RPCs
+│   ├── tests/local/          # Behavior tests running against a throwaway local Postgres
+│   └── setup.sql             # Bundled all-in-one setup SQL (generated via npm run db:bundle)
+├── AGENTS.md                 # Instructions & invariants for AI coding agents
+├── CODE_OF_CONDUCT.md        # Contributor Covenant Code of Conduct
+├── CONTRIBUTING.md           # Developer setup, testing, and PR guidelines
+├── LICENSE                   # MIT License
+└── SECURITY.md               # Security architecture & vulnerability disclosure policy
 ```
 
-## Scripts
+---
+
+## 🧪 Scripts & Verification
 
 | Command | What it does |
-| --- | --- |
-| `npm run dev` / `build` / `preview` | Vite dev server, type-checked production build, local preview |
-| `npm run typecheck` / `lint` | TypeScript project build check, oxlint |
-| `npm run test:db` | Starts a throwaway Postgres, applies all migrations over small Supabase stubs, and tests permissions, RLS, every RPC (invite-code lockout, YouTube lookups, validation), playback, failover, moderation and cleanup. Needs `initdb`/`pg_ctl`/`psql` (Postgres 15+). |
+| :--- | :--- |
+| `npm run dev` | Start Vite dev server on port `5173` |
+| `npm run typecheck` | Run TypeScript project type check (`tsc -b`) |
+| `npm run lint` | Run `oxlint` across the codebase |
+| `npm run build` | Type-check and build production bundle to `dist/` |
+| `npm run preview` | Preview the production build locally |
+| `npm run db:bundle` | Regenerate `supabase/setup.sql` from `supabase/migrations/*.sql` |
+| `npm run test:db` | Spin up a throwaway local Postgres (`initdb`/`pg_ctl`/`psql`, Postgres 15+), apply all migrations over Supabase stubs, and verify RLS, RPCs, invite lockouts, playback, failover, moderation, and cleanup |
 
-## Testing synchronisation for real
+<details>
+<summary><b>Manual multi-browser sync verification checklist</b></summary>
 
-These checks need a configured Supabase project and **separate browser sessions** (different browsers, or a normal window plus a private window). Each gets its own anonymous identity.
+These checks require a configured Supabase project and **two separate browser sessions** (different browsers, or a standard window + private/incognito window) so each receives its own anonymous identity:
 
-1. Create a public room in browser A, search for a song and choose **Add to queue**. It should start playing. Search again and choose **Play now**: it should switch, with the rest of the queue still up next.
-2. Open the room link in browser B and join. B should start at A's position; tap "Tap to listen" if the browser blocks autoplay.
-3. In A, pause, seek, skip and reorder the queue. B should follow within a moment, with the B controls disabled.
-4. Chat from both. Messages appear instantly, and the 7th message within 10 s is rejected.
-5. Close A's tab. Within about 90 s, B becomes host.
-6. Create a private room. Confirm it is not on Explore, that B can't open `/r/<slug>` without the code, and that the invitation link works.
-7. Switch B offline and back online (DevTools). B should show "Reconnecting…", then "Back in sync".
-8. In B, tap the chevron (mobile) or go to Home (desktop). Music should keep playing, with the player bar at the bottom, and tapping the bar should return to the room.
+1. Create a public room in browser A, search for a song, and choose **Add to queue** — it should start playing. Search again and choose **Play now** — it switches immediately while keeping the rest of the queue intact.
+2. Open the room link in browser B and join. Browser B starts at browser A's extrapolated position (click **"Tap to listen"** if autoplay is blocked).
+3. In A, pause, seek, skip, and reorder the queue. B follows within a moment with host-only controls disabled.
+4. Chat from both windows — messages appear instantly, and the 7th message within 10 s is rejected by the trigger rate limit.
+5. Close A's tab. Within ~90 s, B is promoted to host automatically.
+6. Create a private room. Verify it does not appear on `/explore`, `/r/<slug>` cannot be opened without the code, and `/j/<invite-code>` works.
+7. Toggle B offline and back online in DevTools — verify `"Reconnecting…"` followed by `"Back in sync"`.
+8. In B, navigate to Home (`/`) — music keeps playing in the floating player bar, and tapping it returns to the room.
 
-## Known limitations
+</details>
 
-- Search is limited to 100 new searches a day for the whole app (YouTube’s quota) and needs the `youtube_api_key` Vault secret. Pasted links have no such limit and need no key: oEmbed provides the title, channel and thumbnail, but not the duration.
-- A removed listener stops receiving events when their client honours the removal, or at their next channel re-authorisation. A modified client could keep listening to broadcasts until then.
-- Anonymous users can create new identities by clearing storage. Rate limits apply per IP as well as per identity. Enable CAPTCHA for anonymous sign-ins in production.
+---
+
+## ⚠️ Known Limitations
+
+- **YouTube Search Quota:** Search is capped at 100 new queries/day app-wide by Google's default quota and requires the `youtube_api_key` Vault secret. Direct YouTube links have no daily quota and work without an API key (via oEmbed, though without track duration metadata).
+- **Channel Revocation Window:** A kicked/banned listener stops receiving broadcasts when their client honors the removal or at their next channel re-authorization.
+- **Anonymous Identity Reset:** Clearing browser storage generates a new anonymous user; IP-based rate limits and production anonymous-auth CAPTCHA mitigate abuse.
+
+---
+
+## 🤝 Contributing, AI Agents & Open Source
+
+Contributions of all kinds are welcome — bug fixes, UI polish, accessibility improvements, database tests, and documentation!
+
+- Read **[CONTRIBUTING.md](./CONTRIBUTING.md)** for setup instructions, branch/PR workflow, and test requirements.
+- Using an AI coding assistant? Point it to **[AGENTS.md](./AGENTS.md)** for repo conventions, architectural boundaries, and strict SQL/YouTube invariants.
+- Review our **[CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md)** and **[SECURITY.md](./SECURITY.md)**.
+- Licensed under the **[MIT License](./LICENSE)**.
