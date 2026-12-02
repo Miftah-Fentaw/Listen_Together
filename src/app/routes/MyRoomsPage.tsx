@@ -7,6 +7,7 @@ import { EmptyState } from '@/components/common/StateViews'
 import { PAGE, PANEL } from '@/components/layout/page'
 import { Button } from '@/components/ui/button'
 import { useNow } from '@/hooks/useNow'
+import { usePageSeo } from '@/hooks/usePageSeo'
 import { formatRelative } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { useIdentityStore } from '@/stores/identity-store'
@@ -19,6 +20,12 @@ const ROW =
 
 /** The room you're in, rooms you visited in the last day, and your nickname. */
 export function MyRoomsPage() {
+  usePageSeo({
+    title: 'My Rooms',
+    description: 'View your active VibeShare listening room, recently visited rooms, and saved nickname.',
+    path: '/rooms',
+    noindex: true,
+  })
   const room = useRoomStore((s) => (s.active && !s.exitReason ? s.room : null))
   const recent = useRecentRooms((s) => s.rooms)
   const nickname = useIdentityStore((s) => s.nickname)
