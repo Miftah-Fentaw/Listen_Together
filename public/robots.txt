@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /r/
+Disallow: /j/
+Disallow: /join/
+Disallow: /rooms
+
+Sitemap: https://vibestogether.vercel.app/sitemap.xml
