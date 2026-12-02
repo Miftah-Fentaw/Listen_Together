@@ -30,6 +30,8 @@ interface RoomStore {
   presence: Record<string, PresenceMeta>
   connection: ConnectionState
   exitReason: RoomExitReason | null
+  /** We are ending the room right now: our own "room closed" isn't news to us. */
+  ending: boolean
 
   /** Start (or keep) the listening session for a room. */
   startSession: (active: ActiveRoom) => void
@@ -49,6 +51,7 @@ interface RoomStore {
   setPresence: (presence: Record<string, PresenceMeta>) => void
   setConnection: (connection: ConnectionState) => void
   setExitReason: (reason: RoomExitReason) => void
+  setEnding: (ending: boolean) => void
   reset: () => void
 }
 
@@ -63,6 +66,7 @@ const initialState = {
   presence: {},
   connection: 'connecting' as ConnectionState,
   exitReason: null,
+  ending: false,
 }
 
 function sortParticipants(list: Participant[]): Participant[] {
@@ -154,7 +158,10 @@ export const useRoomStore = create<RoomStore>((set, get) => ({
   setConnection: (connection) => set({ connection }),
 
   // First reason wins: leaving voluntarily must not later read as being kicked.
-  setExitReason: (exitReason) => set((state) => (state.exitReason ? state : { exitReason })),
+  setExitReason: (exitReason) =>
+    set((state) => (state.exitReason || (state.ending && exitReason !== 'left') ? state : { exitReason })),
+
+  setEnding: (ending) => set({ ending }),
 
   reset: () => set({ ...initialState }),
 }))
