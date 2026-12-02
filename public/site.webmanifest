@@ -1,0 +1,17 @@
+{
+  "name": "VibeShare — Listen Together",
+  "short_name": "VibeShare",
+  "description": "Real-time Listen Together social music platform. Create a room, queue YouTube tracks, and listen in sync with friends — no account required.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#151512",
+  "theme_color": "#2c2b25",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
