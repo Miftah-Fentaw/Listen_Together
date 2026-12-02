@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button'
 import { normalizeNickname, validateNickname } from '@/features/authentication/nickname'
 import { joinRoom, validateInvitation } from '@/features/rooms/api'
 import { parseInviteInput, saveInvite } from '@/features/rooms/invite-storage'
+import { usePageSeo } from '@/hooks/usePageSeo'
 import { ApiError, errorMessage } from '@/lib/supabase/rpc'
 import { isSupabaseConfigured } from '@/lib/supabase/client'
 import { useIdentityStore } from '@/stores/identity-store'
@@ -18,6 +19,13 @@ const raw = (code: string) => code.toUpperCase().replace(/[^A-Z0-9]/g, '')
 
 export function JoinPage() {
   const { code: codeParam } = useParams()
+  usePageSeo({
+    title: 'Join a Room',
+    description:
+      'Enter an 8-character invite code or room link to join a VibeShare Listen Together session with just a nickname.',
+    path: '/join',
+    noindex: Boolean(codeParam),
+  })
   const navigate = useNavigate()
   const saved = useIdentityStore((s) => s.nickname)
   const suggestion = useIdentityStore((s) => s.suggestion)
