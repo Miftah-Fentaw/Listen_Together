@@ -166,7 +166,7 @@ export function RoomHero({ onAddTrack }: { onAddTrack: () => void }) {
             <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[radial-gradient(60%_70%_at_50%_45%,rgb(255_255_255/0.08),transparent_70%)] p-6 text-center">
               <Art variant="wave" className="size-16 rounded-2xl shadow-2xl" />
               <p className="text-sm text-muted-foreground">
-                {canQueue ? 'Paste a YouTube link to start the music for everyone.' : 'The host will start the music soon.'}
+                {canQueue ? 'Search for a song to start the music for everyone.' : 'The host will start the music soon.'}
               </p>
             </div>
           )}
