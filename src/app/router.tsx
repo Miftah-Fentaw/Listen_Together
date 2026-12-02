@@ -4,6 +4,7 @@ import { CreateRoomPage } from './routes/CreateRoomPage'
 import { ExplorePage } from './routes/ExplorePage'
 import { JoinPage } from './routes/JoinPage'
 import { LandingPage } from './routes/LandingPage'
+import { MyRoomsPage } from './routes/MyRoomsPage'
 import { NotFoundPage } from './routes/NotFoundPage'
 import { RoomReadyPage } from './routes/RoomReadyPage'
 import { LazyRoomPage, LegacyRoomRedirect, RootLayout } from './routes/RootLayout'
@@ -23,6 +24,7 @@ export const router = createBrowserRouter([
           { path: 'join', element: <JoinPage /> },
           { path: 'j/:code', element: <JoinPage /> },
           { path: 'join/:code', element: <JoinPage /> },
+          { path: 'rooms', element: <MyRoomsPage /> },
           { path: 'r/:slug/ready', element: <RoomReadyPage /> },
           { path: 'r/:slug', element: <LazyRoomPage /> },
           { path: '*', element: <NotFoundPage /> },
